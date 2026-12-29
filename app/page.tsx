@@ -1,0 +1,279 @@
+"use client";
+import { useState, useRef } from "react";
+import {
+  ArrowRight,
+  House,
+  Building2,
+  Car,
+  Plane,
+  Zap,
+  Wifi,
+  Landmark,
+  UserRound,
+  ChevronDown,
+  Menu,
+  X,
+  ShieldCheck,
+} from "lucide-react";
+import Journey from "./Journey";
+const products = [
+  ["Home insurance", House],
+  ["Landlord insurance", Building2],
+  ["Car insurance", Car],
+  ["Travel insurance", Plane],
+  ["Energy", Zap],
+  ["Broadband", Wifi],
+  ["Mortgages", Landmark],
+] as const;
+const notes = {
+  "About Marketwise":
+    "Marketwise is a TELOS project helping households understand the trade-offs between price, cover and risk. This early version explores UK home insurance.",
+  "How we make money":
+    "This demo earns no commission. We may receive referral or transaction fees in future. We intend to disclose commercial arrangements before you choose a policy.",
+  "How we compare":
+    "We show four fictional policies sorted by annual price. Example premiums use cover amounts and a simple claims adjustment. Other answers illustrate the future journey. Commission and ownership never affect the order. WARDEN is a proposed separate TELOS business and has no products here.",
+  Privacy:
+    "Choose fictional examples only. Answers stay in memory in this tab until you leave the journey or reload. We use no analytics. A hosting service may log normal web requests.",
+  "Terms and conditions":
+    "This demonstration provides examples for testing only. It offers no insurance, advice or contractual cover.",
+  Accessibility:
+    "Use Tab to move between controls, Enter to activate buttons and Escape to dismiss a dialog. We are working towards WCAG 2.2 AA. A full audit is pending.",
+  Contact:
+    "For prototype feedback, contact the person who shared this demo. A customer support channel is not yet available.",
+  "Regulatory information":
+    "This prototype does not arrange insurance. No regulatory approval is claimed. Regulatory review is required before a live service can launch.",
+  "Sign in":
+    "Coming soon. Accounts and saved comparisons are planned. You can try the demo without an account.",
+};
+type Topic = keyof typeof notes;
+function Brand() {
+  return (
+    <span className="brand">
+      marketwise<b>.</b>
+      <small>It pays to be wise.</small>
+    </span>
+  );
+}
+export default function Page() {
+  const [active, start] = useState(false),
+    [menu, open] = useState(""),
+    [mobile, show] = useState(false);
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [topic, choose] = useState<Topic>("About Marketwise");
+  function close() {
+    show(false);
+    open("");
+  }
+  function info(t: Topic) {
+    choose(t);
+    close();
+    dialog.current?.showModal();
+  }
+  function launch() {
+    close();
+    start(true);
+    window.scrollTo(0, 0);
+    requestAnimationFrame(() =>
+      document.querySelector("h1")?.focus({ preventScroll: true }),
+    );
+  }
+  return (
+    <div
+      onKeyDown={(e) => {
+        if (e.key === "Escape") close();
+      }}
+    >
+      <a className="skip" href="#main">
+        Skip to content
+      </a>
+      <header>
+        <div className="wrap bar">
+          <button
+            onClick={() => {
+              close();
+              start(false);
+              window.scrollTo(0, 0);
+            }}
+            aria-label="Marketwise home"
+          >
+            <Brand />
+          </button>
+          <nav className={mobile ? "open" : ""}>
+            {["Insurance", "Household bills", "Money"].map((n, i) => (
+              <div className="drop" key={n}>
+                <button
+                  aria-expanded={menu === n}
+                  onClick={() => open(menu === n ? "" : n)}
+                >
+                  {n}
+                  <ChevronDown size={16} />
+                </button>
+                {menu === n && (
+                  <div className="options">
+                    {products.slice([0, 4, 6][i], [4, 6, 7][i]).map(([name]) =>
+                      name === "Home insurance" ? (
+                        <button key={name} onClick={launch}>
+                          {name} · Demo
+                        </button>
+                      ) : (
+                        <p key={name}>{name} · Soon</p>
+                      ),
+                    )}
+                  </div>
+                )}
+              </div>
+            ))}
+            <button onClick={() => info("About Marketwise")}>About us</button>
+          </nav>
+          <button className="login" onClick={() => info("Sign in")}>
+            <UserRound size={18} />
+            Sign in
+          </button>
+          <button
+            className="mobile"
+            aria-label="Menu"
+            aria-expanded={mobile}
+            onClick={() => show(!mobile)}
+          >
+            {mobile ? <X /> : <Menu />}
+          </button>
+        </div>
+      </header>
+      <div id="main" onClick={close}>
+        {active ? (
+          <Journey
+            exit={() => {
+              start(false);
+              window.scrollTo(0, 0);
+            }}
+          />
+        ) : (
+          <main>
+            <section className="hero">
+              <div className="wrap intro">
+                <div className="copy">
+                  <h1>
+                    Make wiser choices.
+                    <br />
+                    Keep more of
+                    <br />
+                    your <em>money.</em>
+                  </h1>
+                  <p>
+                    Compare home insurance with confidence. See what’s covered,
+                    weigh up the costs and find the right fit for your home.
+                  </p>
+                  <button className="cta" onClick={launch}>
+                    Compare home insurance <ArrowRight size={21} />
+                  </button>
+                  <small>
+                    <ShieldCheck size={17} /> Try the demo with fictional quotes
+                  </small>
+                </div>
+                <div
+                  className="art"
+                  role="img"
+                  aria-label="A curious tawny owl perched on an oak branch"
+                >
+                  <i />
+                  <i />
+                  <i />
+                </div>
+              </div>
+            </section>
+            <section className="wrap catalogue">
+              <h2>What would you like to compare?</h2>
+              <div className="tiles">
+                {products.map(([name, Icon], i) => {
+                  const label = (
+                    <>
+                      <Icon size={33} strokeWidth={1.6} />
+                      {name}
+                      <small>
+                        {i ? (
+                          "Coming soon"
+                        ) : (
+                          <>
+                            Try demo <ArrowRight size={15} />
+                          </>
+                        )}
+                      </small>
+                    </>
+                  );
+                  return i ? (
+                    <div key={name}>{label}</div>
+                  ) : (
+                    <button key={name} onClick={launch}>
+                      {label}
+                    </button>
+                  );
+                })}
+              </div>
+            </section>
+            <section className="how">
+              <div className="wrap">
+                <h2>How it works</h2>
+                <div className="steps">
+                  {[
+                    "Tell us what you need",
+                    "Compare your options",
+                    "Choose what works for you",
+                  ].map((x, i) => (
+                    <div key={x}>
+                      <b>0{i + 1}</b>
+                      <h3>{x}</h3>
+                      <p>
+                        {
+                          [
+                            "Choose an example home and decide what you’d like to protect.",
+                            "Check premiums, excesses and exclusions in the results list.",
+                            "See which examples meet your needs. The lowest price may leave gaps in cover.",
+                          ][i]
+                        }
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </section>
+            <section className="wrap trust">
+              <h2>Behind the comparison</h2>
+              {(
+                ["How we compare", "How we make money", "Privacy"] as Topic[]
+              ).map((k) => (
+                <details key={k}>
+                  <summary>{k}</summary>
+                  <p>{notes[k]}</p>
+                </details>
+              ))}
+            </section>
+          </main>
+        )}
+        <footer>
+          <div className="wrap">
+            <Brand />
+            <div className="links">
+              {(Object.keys(notes) as Topic[]).slice(0, -1).map((k) => (
+                <button key={k} onClick={() => info(k)}>
+                  {k}
+                </button>
+              ))}
+            </div>
+            <small>
+              Marketwise by TELOS · Prototype · All legal information is draft
+              and unapproved.
+            </small>
+          </div>
+        </footer>
+      </div>
+      <dialog ref={dialog} aria-labelledby="title">
+        <button aria-label="Close" onClick={() => dialog.current?.close()}>
+          <X />
+        </button>
+        <h2 id="title">{topic}</h2>
+        <p>{notes[topic]}</p>
+        <small>Prototype · Draft information only</small>
+      </dialog>
+    </div>
+  );
+}
