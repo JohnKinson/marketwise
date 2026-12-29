@@ -213,7 +213,7 @@ p {
   position: absolute;
   content: "";
   inset: 6% -6% -3% 0;
-  background: url(/brand/owl.webp) center bottom/contain no-repeat;
+  background: var(--owl) center bottom/contain no-repeat;
   mask-image: linear-gradient(
     90deg,
     transparent 7%,

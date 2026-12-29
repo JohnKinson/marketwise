@@ -22,7 +22,9 @@ try {
         fullPage: true,
       });
     };
-    await page.goto("http://127.0.0.1:4321", { waitUntil: "networkidle" });
+    await page.goto(process.env.TEST_URL || "http://127.0.0.1:4321", {
+      waitUntil: "networkidle",
+    });
     await check("home");
     await btn("Compare home insurance");
     await btn("Continue");

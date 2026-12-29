@@ -6,7 +6,8 @@
     "build": "next build --webpack",
     "lint": "eslint app lib",
     "check": "tsc --noEmit",
-    "test": "node tests/journey.mjs"
+    "test": "node tests/journey.mjs",
+    "build:pages": "NEXT_PUBLIC_BASE_PATH=/marketwise SITE_URL=https://johnkinson.github.io npm run build"
   },
   "dependencies": {
     "@fontsource-variable/dm-sans": "^6.0.1",

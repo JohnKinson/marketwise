@@ -64,3 +64,11 @@ purchase and all other product lines are unavailable.
    security testing, incident response and a WCAG 2.2 AA audit with assistive technology.
 4. Pilot with monitored provider failures and support. Consider accounts, opt-in
    reminders, saved comparisons and consent-aware analytics only after review.
+
+## GitHub Pages
+
+Run `npm run build:pages` for the /marketwise project path. Publish only
+the resulting out directory, including .nojekyll, at the root of gh-pages.
+Select gh-pages and / (root) in Settings → Pages. The source stays on main.
+This public demo asks crawlers to skip indexing. It has no access control.
+Use TEST_URL to point the journey tests at a local Pages-style mount.

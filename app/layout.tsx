@@ -2,19 +2,31 @@ import "@fontsource-variable/dm-sans/wght.css";
 import "@fontsource-variable/lora/wght.css";
 import "@fontsource-variable/lora/wght-italic.css";
 import "./style.css";
+const base = process.env.NEXT_PUBLIC_BASE_PATH || "";
 export const metadata = {
+  robots: { index: false, follow: false },
   title: "Marketwise. | Compare home insurance",
   description:
     "Explore how price, excess and cover differ across fictional UK home insurance policies. A Marketwise demonstration.",
-  icons: { icon: "/brand/icon.svg", apple: "/brand/apple.png" },
+  icons: { icon: base + "/brand/icon.svg", apple: base + "/brand/apple.png" },
   openGraph: process.env.SITE_URL
-    ? { images: [new URL("/brand/social.png", process.env.SITE_URL).href] }
+    ? {
+        images: [
+          new URL(base + "/brand/social.png", process.env.SITE_URL).href,
+        ],
+      }
     : undefined,
 };
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en-GB">
-      <body>{children}</body>
+      <body
+        style={
+          { "--owl": `url(${base}/brand/owl.webp)` } as React.CSSProperties
+        }
+      >
+        {children}
+      </body>
     </html>
   );
 }
