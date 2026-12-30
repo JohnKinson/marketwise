@@ -1,4 +1,4 @@
-:HL["/marketwisecompare/_next/static/css/556117430661d7be.css","style"]
+:HL["/marketwisecompare/_next/static/css/df2ab7365f5f8ac2.css","style"]
 2:[["children",{"s":"__PAGE__","h":160}]]
 1:[["children",{"s":{"n":"slug","t":"d","k":"phones","s":["_not-found","_global-error","guides"]},"h":131168,"c":"$Q2"}]]
-0:{"b":"D6mhd3F3LhLa-iDQXT-cg","t":{"t":{"s":"","h":262224,"c":"$Q1"}}}
+0:{"b":"S7YD8EgHUEJAxtUyoCYUP","t":{"t":{"s":"","h":262224,"c":"$Q1"}}}
