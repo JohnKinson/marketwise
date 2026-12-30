@@ -1437,3 +1437,53 @@ body:has(.hero) .ask span {
 .bills a {
   text-decoration: underline;
 }
+.journey section.energySummary {
+  background: var(--pine);
+  color: white;
+  padding: clamp(16px, 4vw, 26px);
+}
+.energySummary p {
+  color: white;
+  margin: 2px 0 14px;
+}
+.energySummary div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  justify-content: space-between;
+  border-top: 1px solid #ffffff47;
+  padding: 12px 0;
+}
+.energySummary b {
+  text-align: right;
+  white-space: nowrap;
+  font-size: 18px;
+}
+.energySummary small {
+  display: block;
+  color: #f9e7b8;
+  font-size: 14px;
+  font-weight: 500;
+}
+.sizes {
+  display: flex;
+  gap: 6px;
+  margin: 10px 0;
+  flex-wrap: wrap;
+}
+.journey .sizes button {
+  flex: 1 0 76px;
+  border: 1px solid #78907b;
+  border-radius: 12px;
+  min-height: 46px;
+  font-size: 14px;
+  padding: 6px;
+  text-decoration: none;
+}
+.sizes button[aria-pressed="true"] {
+  background: var(--pine);
+  color: white;
+}
+.reading details {
+  margin-bottom: 20px;
+}

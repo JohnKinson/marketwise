@@ -1,3 +1,4 @@
+import good from "../lib/good-energy.json";
 import { useState } from "react";
 import {
   api,
@@ -58,9 +59,22 @@ function Field({
   );
 }
 function Energy() {
-  const [region, choose] = useState<Region | "">("");
-  const [electric, usage] = useState("");
-  const [gas, heat] = useState("");
+  const [region, choose] = useState<Region>("C");
+  const sizes = [
+    ["1–2 people", 1500, 5700],
+    ["3–4 people", 2500, 9500],
+    ["5+ people", 3500, 13300],
+  ] as const;
+  const [size, pick] = useState(1);
+  const [exact, mode] = useState(false);
+  const [power, usage] = useState("");
+  const [fuel, heat] = useState("");
+  const electric = exact ? power : String(sizes[size][1]);
+  const gas = exact ? fuel : String(sizes[size][2]);
+  const [custom, add] = useState(false);
+  const [entered, edit] = useState(["", "", "", ""]);
+  const goodSource =
+    "https://www.goodenergy.co.uk/wp-content/uploads/2026/12/FIX_18M_JAN27_TIL.pdf";
   const [annual, baseline] = useState("");
   const old = amount(annual);
   const [dual, both] = useState(false);
@@ -68,6 +82,48 @@ function Energy() {
   const [status, report] = useState("Published snapshot");
   const valid =
     region && /^\d{1,6}$/.test(electric) && (!dual || /^\d{1,6}$/.test(gas));
+  const [e, es, g, gs] = good[region];
+  const offers = data.map((d) => ({
+    name: d.name,
+    short: d.code.startsWith("VAR") ? "Flexible Octopus" : "Octopus 12M Fixed",
+    code: d.code,
+    source: api + d.code + "/",
+    date: d.date,
+    terms: d.code.startsWith("VAR") ? "Variable rate" : "Monthly Direct Debit",
+    electric: d.electricity[region],
+    gas: d.gas[region],
+  }));
+  offers.push({
+    code: "good",
+    name: "Good Energy 18m Fix Jan27",
+    short: "Good Energy 18M Fixed",
+    date: "2026-12-22",
+    source: goodSource,
+    terms:
+      "Direct Debit. Smart meter required within six months. Electricity exit fee is £71.43 before 1 April 2027, £75 thereafter.",
+    electric: [e, es],
+    gas: [g, gs, 7500],
+  });
+  const ready = entered
+    .slice(0, dual ? 4 : 2)
+    .every((v) => /^\d{1,4}(\.\d{1,5})?$/.test(v));
+  if (custom && ready)
+    offers.push({
+      code: "custom",
+      name: "Your other tariff",
+      short: "Your other tariff",
+      date: "",
+      source: "",
+      terms: "Rates you entered. Check your own exit fees.",
+      electric: entered.slice(0, 2).map(Number),
+      gas: entered.slice(2).map(Number),
+    });
+  function estimate(d: (typeof offers)[number]) {
+    const cost = ([unit, standing]: number[], kwh: string) =>
+      unit * Number(kwh) + standing * 365;
+    return (cost(d.electric, electric) + (dual ? cost(d.gas, gas) : 0)) / 100;
+  }
+  if (valid) offers.sort((a, b) => estimate(a) - estimate(b));
   async function load() {
     report("Checking…");
     try {
@@ -80,17 +136,47 @@ function Energy() {
   return (
     <>
       <p>
-        Compare two Octopus tariffs using your annual usage. For single-rate
-        electricity in Great Britain, with optional gas.
+        Compare single-rate electricity and optional gas. No kWh figures needed.
       </p>
+      <section id="estimate" className="energySummary" aria-live="polite">
+        <strong>
+          {exact ? "Your usage" : "Estimate · " + sizes[size][0]} ·{" "}
+          {regions[region]}
+        </strong>
+        {valid ? (
+          <>
+            <p>
+              {Number(electric).toLocaleString("en-GB")} kWh electricity
+              {dual &&
+                " + " + Number(gas).toLocaleString("en-GB") + " kWh gas"}{" "}
+              per year
+            </p>
+            {offers.map((d) => (
+              <div key={d.code}>
+                <span>{d.short}</span>
+                <b>
+                  {money(estimate(d) / 12)}/mo
+                  <small>{money(estimate(d))}/year</small>
+                </b>
+              </div>
+            ))}
+          </>
+        ) : (
+          <p>Enter annual usage for each selected fuel.</p>
+        )}
+        <small>
+          Lowest annual cost first. Selected tariffs only. Assumes unchanged
+          prices for 12 months. Check rate dates and exit fees below.
+        </small>
+      </section>
       <section className="bills">
+        <h3>Adjust your estimate</h3>
         <label>
           Electricity supply region
           <select
             value={region}
-            onChange={(e) => choose(e.target.value as Region)}
+            onChange={(ev) => choose(ev.target.value as Region)}
           >
-            <option value="">Choose your region</option>
             {Object.entries(regions)
               .sort((a, b) => a[1].localeCompare(b[1]))
               .map(([key, name]) => (
@@ -100,38 +186,121 @@ function Energy() {
               ))}
           </select>
         </label>
-        <Field
-          whole
-          label="Electricity per year (kWh)"
-          value={electric}
-          set={usage}
-        />
+        <div className="switcher">
+          <button aria-pressed={!exact} onClick={() => mode(false)}>
+            Estimate for me
+          </button>
+          <button aria-pressed={exact} onClick={() => mode(true)}>
+            I know my kWh
+          </button>
+        </div>
+        {!exact && (
+          <>
+            <strong>How many people live at home?</strong>
+            <div className="sizes">
+              {sizes.map(([name], i) => (
+                <button
+                  key={name}
+                  aria-pressed={size === i}
+                  onClick={() => pick(i)}
+                >
+                  {name}
+                </button>
+              ))}
+            </div>
+          </>
+        )}
         <label>
           <input
             type="checkbox"
             checked={dual}
-            onChange={(e) => {
-              both(e.target.checked);
+            onChange={(ev) => {
+              both(ev.target.checked);
               baseline("");
             }}
           />{" "}
           Include gas
         </label>
-        {dual && (
-          <Field whole label="Gas per year (kWh)" value={gas} set={heat} />
+        {exact && (
+          <>
+            <Field
+              whole
+              label="Electricity per year (kWh)"
+              value={electric}
+              set={usage}
+            />
+            {dual && (
+              <Field whole label="Gas per year (kWh)" value={gas} set={heat} />
+            )}
+            <small>Find annual usage on your energy statement.</small>
+          </>
         )}
-        <button
-          onClick={() => {
-            usage("2700");
-            heat("11500");
-          }}
-        >
-          Use example usage
-        </button>
+        {!exact && (
+          <small>
+            Rough guide for homes with gas heating. Electric heating, EVs and
+            insulation can change your usage considerably.
+          </small>
+        )}
         <p>
-          Find yearly kWh on your bill. Use your electricity region for both
-          fuels.
+          <a href="#estimate">View updated comparison ↑</a>
         </p>
+      </section>
+      {!exact && (
+        <details>
+          <summary>How we estimate usage</summary>
+          <p>
+            We start with the{" "}
+            <a href={goodSource}>
+              typical annual figures in Good Energy’s tariff sheet
+            </a>{" "}
+            of 2,500 kWh electricity and 9,500 kWh gas. We use those for 3–4
+            people and adjust by 40% down or up for smaller or larger
+            households. These are illustrative assumptions, not measured
+            averages by household size.
+          </p>
+        </details>
+      )}
+      <section className="bills">
+        <h3>Compare with your bill</h3>
+        <label>
+          <input
+            type="checkbox"
+            checked={custom}
+            onChange={(ev) => add(ev.target.checked)}
+          />{" "}
+          Add another supplier’s rates
+        </label>
+        {custom && (
+          <>
+            {" "}
+            {[
+              "Electricity unit rate (p/kWh)",
+              "Electricity standing charge (p/day)",
+              "Gas unit rate (p/kWh)",
+              "Gas standing charge (p/day)",
+            ]
+              .slice(0, dual ? 4 : 2)
+              .map((name, i) => (
+                <label key={name}>
+                  {name}
+                  <input
+                    inputMode="decimal"
+                    value={entered[i]}
+                    onChange={(ev) =>
+                      edit(
+                        entered.map((v, j) => (j === i ? ev.target.value : v)),
+                      )
+                    }
+                  />
+                </label>
+              ))}
+            <p role="status">
+              {ready
+                ? "Your other tariff is in the comparison."
+                : "Enter all rates in pence including VAT, up to five decimal places."}
+            </p>
+          </>
+        )}
         <Field
           label={
             dual
@@ -162,16 +331,9 @@ function Energy() {
       </section>
       <div aria-live="polite">
         {region &&
-          data.map((d, i) => {
-            const fuels = dual
-              ? [d.electricity[region], d.gas[region]]
-              : [d.electricity[region]];
-            const total =
-              fuels.reduce(
-                (sum, [unit, standing], j) =>
-                  sum + unit * Number(j ? gas : electric) + standing * 365,
-                0,
-              ) / 100;
+          offers.map((d) => {
+            const fuels = dual ? [d.electric, d.gas] : [d.electric];
+            const total = estimate(d);
             return (
               <section className="bills" key={d.code}>
                 <h3>{d.name}</h3>
@@ -190,12 +352,15 @@ function Energy() {
                 {fuels.map(([unit, standing, fee], index) => (
                   <p key={index}>
                     <b>{index ? "Gas" : "Electricity"}</b> · {unit}p/kWh +{" "}
-                    {standing}p/day · {money(fee / 100)} exit fee
+                    {standing}p/day ·{" "}
+                    {fee !== undefined
+                      ? money(fee / 100) + " exit fee"
+                      : "Check exit fee"}
                   </p>
                 ))}
                 <small>
-                  {i ? "Monthly Direct Debit" : "Variable rate"} ·{" "}
-                  <a href={api + d.code + "/"}>Source rates ↗</a>
+                  {d.terms}{" "}
+                  {d.source && <a href={d.source}>Rates dated {d.date} ↗</a>}
                 </small>
               </section>
             );
@@ -204,9 +369,9 @@ function Energy() {
       <p>
         Estimates use the published VAT-inclusive rates for 365 days. Variable
         prices can change. Exit fees and discounts are excluded. Check dates,
-        payment method and availability with{" "}
-        <a href="https://octopus.energy/">Octopus Energy</a> before switching.
-        Only one supplier is shown.
+        payment method and availability with the supplier before switching. Good
+        Energy rates come from a dated tariff sheet. Refresh updates Octopus
+        only.
       </p>
     </>
   );

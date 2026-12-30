@@ -186,7 +186,7 @@ export const company: Record<string, string[][]> = {
   "How we compare": [
     [
       "UK household bills",
-      "Energy estimates use Octopus Energy data for two tariffs. Ofcom lists the selected broadband and mobile social tariffs. Streaming prices come from Apple UK. We list a limited selection without paid ranking. Check the date and eligibility on each page.",
+      "Energy estimates use published Octopus Energy and Good Energy rates. Ofcom lists the selected broadband and mobile social tariffs. Streaming prices come from Apple UK. We list a limited selection without paid ranking. Check the date and eligibility on each page.",
     ],
     [
       "What shapes the price",

@@ -43,17 +43,17 @@ export default function Explorer({ lesson: l }: { lesson: Lesson }) {
   });
   const [i, pick] = useState(1);
   const [examples, toggle] = useState(false);
-  const bills = !us && l.title !== "Car insurance";
+  const bills = l.title === "Energy" || (!us && l.title !== "Car insurance");
   const values = costs(l.title, i);
   return (
     <>
       {bills && (
         <div className="switcher">
           <button aria-pressed={!examples} onClick={() => toggle(false)}>
-            Compare bills
+            {l.title === "Energy" ? "GB tariffs" : "Compare bills"}
           </button>
           <button aria-pressed={examples} onClick={() => toggle(true)}>
-            Try example
+            {us ? "US example" : "Try example"}
           </button>
         </div>
       )}

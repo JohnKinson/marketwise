@@ -15,7 +15,9 @@ try {
     r.fulfill({ json: { country: "US" } }),
   );
   await page.goto(url, { waitUntil: "networkidle" });
-  await page.waitForFunction(()=>document.querySelector("select")?.value==="US")
+  await page.waitForFunction(
+    () => document.querySelector("select")?.value === "US",
+  );
   assert.equal(await page.getByLabel("Country").inputValue(), "US");
   await click("Compare home insurance");
   await click("Try a pre-filled example home");
@@ -57,6 +59,10 @@ try {
     .locator(".tiles a")
     .evaluateAll((a) => a.map((l) => l.href))) {
     await page.goto(link, { waitUntil: "networkidle" });
+    if (link.endsWith("/energy/")) {
+      await page.locator(".energySummary").waitFor();
+      await click("US example");
+    }
     assert.match(await page.locator(".cost b").first().innerText(), /\$/);
     assert(!(await page.locator("main").innerText()).includes("£"));
   }

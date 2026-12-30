@@ -12,11 +12,31 @@ try {
   for (const name of ["energy", "broadband", "tv", "phones"]) {
     await p.goto(url + name + "/", { waitUntil: "networkidle" });
     if (name === "energy") {
+      const panel = p.locator(".energySummary");
+      assert.equal(await panel.locator("b").count(), 3);
+      assert.match(await panel.innerText(), /Good Energy/);
+      assert.match(await panel.innerText(), /899.90/);
+      await p.getByText("1–2 people").click();
+      assert.match(await panel.innerText(), /1,500/);
+      await p.getByText("5+ people").click();
+      assert.match(await panel.innerText(), /3,500/);
+      await p.getByText("I know my kWh").click();
+      await p.getByLabel(/Electricity per year/).fill("2700");
+      assert.match(await panel.innerText(), /869.14/);
+      await p.getByLabel(/Add another supplier/).check();
+      await p.getByLabel(/Electricity unit rate/).fill("20");
+      await p.getByLabel(/Electricity standing/).fill("30");
+      assert.match(await panel.locator("b").first().innerText(), /649.50/);
+      await p.getByLabel(/Add another supplier/).uncheck();
+      await p.locator("select").selectOption("A");
+      assert.match(await panel.innerText(), /Eastern/);
+      assert(!(await panel.innerText()).includes("869.14"));
       await p.locator("select").selectOption("C");
-      await p.getByText("Use example usage").click();
+
       const first = p.locator(".billTotal").first();
       assert.match(await first.innerText(), /869.14/);
       await p.getByLabel("Include gas").check();
+      await p.getByLabel(/Gas per year/).fill("11500");
       assert.match(await first.innerText(), /1,912.69/);
       await p.getByLabel(/Current annual/).fill("2000");
       assert.match(await first.innerText(), /87.31 less/);
@@ -33,7 +53,7 @@ try {
       await p.route("https://api.octopus.energy/**", (r) => r.abort());
       await p.getByText("Refresh Octopus rates").click();
       await p.getByText(/Refresh unavailable/).waitFor();
-      assert.equal(await p.locator(".billTotal").count(), 2);
+      assert.equal(await p.locator(".billTotal").count(), 3);
     } else {
       await p.getByLabel(/Current monthly/).fill("40");
       await p.getByLabel(/New monthly/).fill("20");

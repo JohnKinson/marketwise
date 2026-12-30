@@ -160,3 +160,10 @@ It retains the last dated data on failure. Recheck provider publication terms, r
 payment eligibility and exit fees before commercial launch. Plans in lib/bills.ts come from the
 linked Ofcom social tariff page and Apple UK. These require manual price and date updates.
 The calculator supports one price change over 12 months and no account or switching API.
+
+The GB energy comparison opens with an illustrative London household. Its size presets use
+2,500 kWh electricity and 9,500 kWh gas from Good Energy’s 18m Fix Jan27 tariff sheet as
+a midpoint with illustrative ±40% scenarios. These are not occupancy statistics.
+lib/good-energy.json contains electricity unit/day and gas unit/day charges in pence for
+the 14 regions, effective 22 December 2026. Update manually from the linked supplier PDF.
+Only the Octopus rows refresh. Annual costs exclude exit fees. Users can add one tariff.
