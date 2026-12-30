@@ -1,4 +1,4 @@
-:HL["/marketwise/_next/static/css/0878c25f7a9c688e.css","style"]
+:HL["/marketwisecompare/_next/static/css/19ad07dcba75f40d.css","style"]
 2:[["children",{"s":"__PAGE__","h":160}]]
 1:[["children",{"s":{"n":"slug","t":"d","k":"travel-insurance","s":["_not-found","_global-error","guides"]},"h":131168,"c":"$Q2"}]]
-0:{"b":"qU4PoGF-h691VDnsfNu0l","t":{"t":{"s":"","h":262224,"c":"$Q1"}}}
+0:{"b":"mAB5-xvhhmC87Q64RtNXn","t":{"t":{"s":"","h":262224,"c":"$Q1"}}}
