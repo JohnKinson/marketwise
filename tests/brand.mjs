@@ -54,3 +54,12 @@ await sharp(path + "owl.png")
   .resize({ height: 1100 })
   .webp({ quality: 91 })
   .toFile(path + "owl.webp");
+for (const size of [16, 32, 48, 180, 192, 512]) {
+  const name =
+    size === 180 ? "apple" : size < 100 ? "owl-" + size : String(size);
+  const icon = sharp("design/owl-face.png")
+    .trim()
+    .resize(size, size, { fit: "contain", background: "#00000000" });
+  if (size >= 180) icon.flatten({ background: "#fdf9f1" });
+  await icon.png().toFile(path + name + ".png");
+}

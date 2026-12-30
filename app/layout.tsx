@@ -9,7 +9,14 @@ export const metadata = {
   title: "Marketwise Compare | Compare home insurance",
   description:
     "Explore how price, excess and cover differ across fictional UK home insurance policies. A Marketwise Compare demonstration.",
-  icons: { icon: base + "/brand/icon.svg", apple: base + "/brand/apple.png" },
+  icons: {
+    icon: [16, 32, 48].map((size) => ({
+      url: base + "/brand/owl-" + size + ".png",
+      sizes: size + "x" + size,
+      type: "image/png",
+    })),
+    apple: base + "/brand/apple.png?v=2",
+  },
   openGraph: process.env.SITE_URL
     ? {
         images: [

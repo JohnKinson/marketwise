@@ -188,7 +188,7 @@ export default function Journey({
                 move(step);
               }}
             >
-              Full form
+              Quick form
             </button>
             <button
               aria-pressed={guided}
@@ -269,6 +269,39 @@ export default function Journey({
               } else move(step + 1);
             }}
           >
+            {step === 0 && Object.keys(a).length > 0 && (
+              <div className="example">
+                {home.filter(([key]) => a[key]).length} of {home.length}{" "}
+                answered
+              </div>
+            )}
+            {step === 0 && !Object.keys(a).length && (
+              <button
+                type="button"
+                className="example"
+                onClick={() => {
+                  set({
+                    location: "York",
+                    type: "Semi-detached",
+                    bedrooms: "3",
+                    tenure: "Mortgaged",
+                    occupancy: "Main residence",
+                    cover: "Buildings and contents",
+                    age: "1950–1999",
+                    walls: "Brick",
+                    roof: "Tile",
+                    buildings: "300000",
+                    contents: "40000",
+                    insured: "No",
+                    claims: "None",
+                    excess: "200",
+                  });
+                  move(3);
+                }}
+              >
+                Try a pre-filled example home <ArrowRight size={16} />
+              </button>
+            )}
             {renting && step === 1 && (
               <p>
                 For this rented home we’ll compare contents only. The landlord
@@ -276,30 +309,38 @@ export default function Journey({
               </p>
             )}
             {groups[step].map(([k, label, choices, hint]) => (
-              <div className="field" key={k}>
-                <label htmlFor={k}>{label}</label>
+              <fieldset
+                className="field"
+                key={k}
+                aria-describedby={hint ? k + "hint" : undefined}
+              >
+                <legend>{label}</legend>
                 {hint && <p id={k + "hint"}>{hint}</p>}
-                <select
-                  required
-                  id={k}
-                  aria-describedby={hint ? k + "hint" : undefined}
-                  aria-invalid={error && !a[k]}
-                  value={a[k] || ""}
-                  onChange={(e) => set({ ...a, [k]: e.target.value })}
-                >
-                  <option value="">Choose an option</option>
-                  {choices.map((c) => (
-                    <option key={c} value={c}>
+                <div className="picks">
+                  {choices.map((c, i) => (
+                    <label key={c}>
+                      <input
+                        type="radio"
+                        required
+                        name={k}
+                        id={i === 0 ? k : undefined}
+                        value={c}
+                        checked={a[k] === c}
+                        aria-describedby={
+                          error && !a[k] ? k + "error" : undefined
+                        }
+                        onChange={() => set({ ...a, [k]: c })}
+                      />
                       {format(k, c)}
-                    </option>
+                    </label>
                   ))}
-                </select>
+                </div>
                 {error && !a[k] && (
-                  <span role="alert">
+                  <span role="alert" id={k + "error"}>
                     Choose an option for {label.toLowerCase()}.
                   </span>
                 )}
-              </div>
+              </fieldset>
             ))}
             <button className="cta">
               Continue <ArrowRight />

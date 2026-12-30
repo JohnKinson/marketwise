@@ -615,6 +615,9 @@ nav a:hover,
   color: #ffdf92;
 }
 .example {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
   margin: 24px auto;
   width: min(100%, 500px);
   font-size: 19px;
@@ -1112,4 +1115,53 @@ footer .lockup {
   .bar {
     width: 94%;
   }
+}
+fieldset.field {
+  margin: 0 0 20px;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.field legend {
+  font-weight: 750;
+  padding: 0;
+}
+.picks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+.picks label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: auto;
+  flex: 1 0 auto;
+  justify-content: center;
+  border: 1px solid #839989;
+  border-radius: 9px;
+  padding: 8px;
+  min-height: 44px;
+  font-size: 15px;
+}
+.picks input {
+  margin: 0;
+  width: 16px;
+  height: 16px;
+}
+.picks label:has(:checked) {
+  background: #edf6eb;
+  border-color: var(--pine);
+  box-shadow: inset 0 0 0 1px var(--pine);
+}
+.picks label:focus-within {
+  outline: 2px solid var(--pine);
+  outline-offset: 2px;
+}
+.example {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  margin-bottom: 18px;
 }

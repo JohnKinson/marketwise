@@ -22,7 +22,7 @@ reset and viewport overflow at 375, 820 and 1440 pixels. Screenshots go to /tmp.
 Marketwise Compare uses generated adaptations of the supplied visual reference. The original attachment was unavailable as a file.
 Keep any later original immutable and separate from exports. public/brand contains
 the generated owl PNG, its optimised WebP, raster logos and wordmarks named by
-intended background, 1200 × 630 social artwork, a separately drawn vector owl
+intended background, 1200 × 630 social artwork, a transparent owl face
 favicon and PNG icons. Run `node tests/brand.mjs` to regenerate the responsive logo copies, wordmarks and social image. Rebuild after.
 Local DM Sans and Lora files come from Fontsource. app/style.css defines palette,
 spacing, radius, elevation, type, focus, invalid and hover states. The Brand component

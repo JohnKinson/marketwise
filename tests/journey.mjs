@@ -30,14 +30,15 @@ try {
     await btn("Continue");
     await page.waitForSelector("[role=alert]");
     const fill = async () => {
-      for (const s of await page.locator("select").all())
-        await s.selectOption({ index: 1 });
+      for (const s of await page.locator("fieldset.field").all())
+        await s.getByRole("radio").first().check();
     };
     await fill();
-    if (width === 375) await page.selectOption("#tenure", "Rented");
+    if (width === 375) await page.getByLabel("Rented", { exact: true }).check();
     await btn("Continue");
-    if (width === 375) assert.equal(await page.locator("select").count(), 1);
-    else await page.selectOption("#cover", { index: 1 });
+    if (width === 375)
+      assert.equal(await page.locator("fieldset.field").count(), 1);
+    else await page.locator("#cover").check();
     await fill();
     await check("cover");
     await btn("Continue");
@@ -45,7 +46,7 @@ try {
     await fill();
     await btn("Continue");
     await btn("Edit history");
-    await page.selectOption("#excess", "500");
+    await page.getByLabel("£500", { exact: true }).check();
     await btn("Continue");
     await btn("See sample results");
     await page.waitForSelector("article");
@@ -77,7 +78,10 @@ try {
     await btn("Close");
     await btn("Finish and clear answers");
     await btn("Compare home insurance");
-    assert.equal(await page.inputValue("#location"), "");
+    assert.equal(await page.locator("input:checked").count(), 0);
+    await btn("Try a pre-filled example home");
+    await btn("See sample results");
+    await page.waitForSelector("article");
     console.log(width, "passed");
     await page.close();
   }
