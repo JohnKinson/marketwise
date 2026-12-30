@@ -1,0 +1,4 @@
+:HL["/marketwise/_next/static/css/d8a5818cb6f8562d.css","style"]
+2:[["children",{"s":"__PAGE__","h":160}]]
+1:[["children",{"s":"guides","h":96,"c":"$Q2"}]]
+0:{"b":"GPiXFJFRFEL5d7baX0luN","t":{"t":{"s":"","h":80,"c":"$Q1"}}}

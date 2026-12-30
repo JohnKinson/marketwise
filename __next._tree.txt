@@ -1,3 +1,3 @@
-:HL["/marketwise/_next/static/css/2731509008860566.css","style"]
+:HL["/marketwise/_next/static/css/d8a5818cb6f8562d.css","style"]
 1:[["children",{"s":"__PAGE__","h":160}]]
-0:{"b":"d94cbWoiY-hqT8UWs6Peu","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"GPiXFJFRFEL5d7baX0luN","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
