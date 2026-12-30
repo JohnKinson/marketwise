@@ -1,0 +1,19 @@
+{
+  "name": "marketwise",
+  "main": "worker.mjs",
+  "compatibility_date": "2025-09-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "assets": { "directory": "../out", "run_worker_first": ["/api/*"] },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "marketwise",
+      "database_id": "REPLACE_ME"
+    }
+  ],
+  "vars": {
+    "ACCESS_ISSUER": "https://TEAM.cloudflareaccess.com",
+    "ACCESS_AUD": "REPLACE_ME"
+  }
+}

@@ -12,6 +12,10 @@ export type ComparisonRequest = Property & {
   cover: string;
   buildings?: number;
   contents?: number;
+  bedrooms: string;
+  age?: string;
+  claimType?: string;
+  renewal?: string;
   insured: string;
   claims: string;
   excess: number;

@@ -9,12 +9,15 @@ import {
   Zap,
   Wifi,
   Landmark,
-  UserRound,
+  Bookmark,
   ChevronDown,
   Menu,
   X,
   ShieldCheck,
 } from "lucide-react";
+import Library from "./Library";
+import type { Saved } from "../lib/saves";
+import Link from "next/link";
 import Journey from "./Journey";
 const products = [
   ["Home insurance", House],
@@ -33,7 +36,7 @@ const notes = {
   "How we compare":
     "We show four fictional policies sorted by annual price. Example premiums use cover amounts and a simple claims adjustment. Other answers illustrate the future journey. Commission and ownership never affect the order. WARDEN is a proposed separate TELOS business and has no products here.",
   Privacy:
-    "Choose fictional examples only. Answers stay in memory in this tab until you leave the journey or reload. We use no analytics. A hosting service may log normal web requests.",
+    "Choose fictional examples only. Unsaved answers stay in this tab. Saved examples remain in this browser until deleted. Other pages on the same hosting origin can access browser storage. If account sync is enabled, signed-in saves go to your account. We use no analytics. A hosting service may log normal web requests.",
   "Terms and conditions":
     "This demonstration provides examples for testing only. It offers no insurance, advice or contractual cover.",
   Accessibility:
@@ -42,8 +45,7 @@ const notes = {
     "For prototype feedback, contact the person who shared this demo. A customer support channel is not yet available.",
   "Regulatory information":
     "This prototype does not arrange insurance. No regulatory approval is claimed. Regulatory review is required before a live service can launch.",
-  "Sign in":
-    "Coming soon. Accounts and saved comparisons are planned. You can try the demo without an account.",
+  Saved: "Review your examples.",
 };
 type Topic = keyof typeof notes;
 function Brand() {
@@ -58,6 +60,8 @@ export default function Page() {
   const [active, start] = useState(false),
     [menu, open] = useState(""),
     [mobile, show] = useState(false);
+  const [selected, select] = useState<Saved>();
+  const [visible, display] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
   const [topic, choose] = useState<Topic>("About Marketwise");
   function close() {
@@ -66,10 +70,13 @@ export default function Page() {
   }
   function info(t: Topic) {
     choose(t);
+    display(true);
     close();
     dialog.current?.showModal();
   }
-  function launch() {
+  function launch(item?: Saved) {
+    select(item);
+    dialog.current?.close();
     close();
     start(true);
     window.scrollTo(0, 0);
@@ -112,7 +119,7 @@ export default function Page() {
                   <div className="options">
                     {products.slice([0, 4, 6][i], [4, 6, 7][i]).map(([name]) =>
                       name === "Home insurance" ? (
-                        <button key={name} onClick={launch}>
+                        <button key={name} onClick={() => launch()}>
                           {name} · Demo
                         </button>
                       ) : (
@@ -123,11 +130,14 @@ export default function Page() {
                 )}
               </div>
             ))}
+            <Link href="/guides/" target={active ? "_blank" : undefined}>
+              Guides
+            </Link>
             <button onClick={() => info("About Marketwise")}>About us</button>
           </nav>
-          <button className="login" onClick={() => info("Sign in")}>
-            <UserRound size={18} />
-            Sign in
+          <button className="login" onClick={() => info("Saved")}>
+            <Bookmark size={18} />
+            Saved
           </button>
           <button
             className="mobile"
@@ -142,6 +152,8 @@ export default function Page() {
       <div id="main" onClick={close}>
         {active ? (
           <Journey
+            key={selected?.id || "new"}
+            initial={selected}
             exit={() => {
               start(false);
               window.scrollTo(0, 0);
@@ -152,20 +164,22 @@ export default function Page() {
             <section className="hero">
               <div className="wrap intro">
                 <div className="copy">
+                  <div className="eyebrow">Home insurance</div>
                   <h1>
-                    Make wiser choices.
+                    Protect your home.
                     <br />
-                    Keep more of
-                    <br />
-                    your <em>money.</em>
+                    Know your <em>cover.</em>
                   </h1>
                   <p>
-                    Compare home insurance with confidence. See what’s covered,
-                    weigh up the costs and find the right fit for your home.
+                    See what each policy covers, what it leaves out and how much
+                    you’d pay if you made a claim.
                   </p>
-                  <button className="cta" onClick={launch}>
+                  <button className="cta" onClick={() => launch()}>
                     Compare home insurance <ArrowRight size={21} />
                   </button>
+                  <Link className="learn" href="/guides/">
+                    Read our guides →
+                  </Link>
                   <small>
                     <ShieldCheck size={17} /> Try the demo with fictional quotes
                   </small>
@@ -203,7 +217,7 @@ export default function Page() {
                   return i ? (
                     <div key={name}>{label}</div>
                   ) : (
-                    <button key={name} onClick={launch}>
+                    <button key={name} onClick={() => launch()}>
                       {label}
                     </button>
                   );
@@ -236,6 +250,17 @@ export default function Page() {
                 </div>
               </div>
             </section>
+            <section className="guideband">
+              <div className="wrap">
+                <h2>What would you pay on a claim?</h2>
+                <p>
+                  Change the excess to see how you’d split a covered £900 repair
+                  with your insurer.
+                </p>
+                <Example />
+                <Link href="/guides/#excess">Read the excess guide →</Link>
+              </div>
+            </section>
             <section className="wrap trust">
               <h2>Behind the comparison</h2>
               {(
@@ -266,14 +291,44 @@ export default function Page() {
           </div>
         </footer>
       </div>
-      <dialog ref={dialog} aria-labelledby="title">
+      <dialog
+        onClose={() => display(false)}
+        ref={dialog}
+        aria-labelledby="title"
+      >
         <button aria-label="Close" onClick={() => dialog.current?.close()}>
           <X />
         </button>
         <h2 id="title">{topic}</h2>
-        <p>{notes[topic]}</p>
+        {topic === "Saved" ? (
+          visible && <Library resume={launch} />
+        ) : (
+          <p>{notes[topic]}</p>
+        )}
         <small>Prototype · Draft information only</small>
       </dialog>
+    </div>
+  );
+}
+
+function Example() {
+  const [cost, change] = useState(250);
+  return (
+    <div className="example">
+      <label>
+        Example excess · £{cost}
+        <input
+          type="range"
+          min="50"
+          max="850"
+          step="50"
+          value={cost}
+          onChange={(e) => change(Number(e.target.value))}
+        />
+      </label>
+      <output>
+        You pay £{cost} · Insurer pays £{900 - cost}
+      </output>
     </div>
   );
 }

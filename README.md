@@ -32,8 +32,7 @@ and catalogue data in app/page.tsx share these styles with app/Journey.tsx.
 ## Data boundaries
 
 Only fictional scenarios are supported. The UI uses predefined options, no names,
-free text, actual addresses, account system, tracking or answer storage. Refreshing
-clears answers. The host may log requests. Legal text is draft. Support, sign-in,
+free text, actual addresses or analytics. Saved comparisons hold example answers and a date in localStorage on GitHub Pages. Refreshing clears unsaved answers. Other apps on the same origin can read browser storage. The host may log requests. Legal text is draft. On GitHub Pages support, sign-in,
 purchase and all other product lines are unavailable.
 
 - lib/domain.ts defines customer, consent, property, request, product, coverage,
@@ -72,3 +71,27 @@ the resulting out directory, including .nojekyll, at the root of gh-pages.
 Select gh-pages and / (root) in Settings → Pages. The source stays on main.
 This public demo asks crawlers to skip indexing. It has no access control.
 Use TEST_URL to point the journey tests at a local Pages-style mount.
+
+## Optional Cloudflare deployment for internal testers
+
+GitHub Pages uses local saves and has no API. The separate Worker serves a root
+static build and the D1-backed API on one Cloudflare hostname. Use fictional data.
+Saved answers regenerate current demo prices rather than freezing old prices.
+The Access integration is for restricted testing. Review consumer identity,
+privacy, abuse controls and retention before opening registration.
+
+1. Run `npm ci --prefix backend`. With Node 24, `node backend/test.mjs` exercises
+   the SQL with in-memory SQLite, a stub identity and a missing-token test.
+   It does not test a real Cloudflare login.
+2. Create a D1 database and apply backend/schema.sql. Copy the example config
+   to backend/wrangler.json, supply its database ID and add your custom domain
+   route. Keep workers.dev and preview URLs disabled.
+3. Protect /api/* on that host using Cloudflare Access, restricting access to
+   testers. Configure the team issuer (HTTPS, no trailing slash) and application
+   AUD. Use the same Access application for all API endpoints. The Worker verifies
+   the Access JWT and uses its subject to scope all operations.
+4. Build with `NEXT_PUBLIC_CLOUDFLARE_ACCOUNTS=true npm run build` and run
+   `npx wrangler deploy --config backend/wrangler.json` using your authorised
+   Cloudflare environment. No credentials belong in the client or Git.
+5. Verify login, logout, isolation between two users and deletion on staging.
+   Local saves remain on the device and are never automatically uploaded.

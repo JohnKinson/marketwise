@@ -1,3 +1,6 @@
+import { library, account, type Saved } from "../lib/saves";
+import Shortlist from "./Shortlist";
+import { Bookmark, Check } from "lucide-react";
 import { useState, useRef } from "react";
 import { ArrowRight, ChevronLeft } from "lucide-react";
 import { demo } from "../lib/demo";
@@ -13,6 +16,11 @@ const home: Question[] = [
     "Property type",
     ["Detached", "Semi-detached", "Terraced", "Flat", "Bungalow"],
   ],
+  [
+    "bedrooms",
+    "Number of bedrooms",
+    ["Studio", "1", "2", "3", "4", "5 or more"],
+  ],
   ["tenure", "Ownership", ["Owned outright", "Mortgaged", "Rented"]],
   [
     "occupancy",
@@ -21,6 +29,12 @@ const home: Question[] = [
   ],
 ];
 const build: Question[] = [
+  [
+    "age",
+    "When was the home built?",
+    ["Before 1900", "1900–1949", "1950–1999", "2000 onwards"],
+    "An approximate construction period is enough for this example.",
+  ],
   ["walls", "External walls", ["Brick", "Stone", "Timber", "Other"]],
   ["roof", "Roof material", ["Tile", "Slate", "Felt", "Other"]],
 ];
@@ -56,9 +70,17 @@ const numeric = ["buildings", "contents", "excess"];
 function format(k: Field, v: string) {
   return numeric.includes(k) ? money(Number(v)) : v;
 }
-export default function Journey({ exit }: { exit: () => void }) {
-  const [a, set] = useState<Partial<Record<Field, string>>>({});
-  const [step, go] = useState(0);
+export default function Journey({
+  exit,
+  initial,
+}: {
+  initial?: Saved;
+  exit: () => void;
+}) {
+  const [a, set] = useState<Partial<Record<Field, string>>>(
+    initial?.answers || {},
+  );
+  const [step, go] = useState(initial ? 3 : 0);
   const [error, fail] = useState(false);
   const heading = useRef<HTMLHeadingElement>(null);
   const renting = a.tenure === "Rented";
@@ -67,7 +89,25 @@ export default function Journey({ exit }: { exit: () => void }) {
   if (!renting) fields.push(cover);
   if (kind && kind !== "Contents only") fields.push(...build, rebuild);
   if (kind && kind !== "Buildings only") fields.push(belongings);
-  const groups = [home, fields, history];
+  const past = [...history];
+  if (a.claims && a.claims !== "None")
+    past.splice(2, 0, [
+      "claimType",
+      "Most recent claim",
+      ["Escape of water", "Theft", "Storm", "Accidental damage", "Other"],
+    ]);
+  if (a.insured === "Yes")
+    past.splice(1, 0, [
+      "renewal",
+      "When does the policy renew?",
+      ["Within a month", "In 1–3 months", "Later"],
+      "Check the renewal date to avoid paying for overlapping cover.",
+    ]);
+  const groups = [home, fields, past];
+  const answers = Object.fromEntries(
+    groups.flat().map(([key]) => [key, a[key]]),
+  );
+  answers.cover = kind;
   function move(n: number) {
     go(n);
     fail(false);
@@ -77,7 +117,7 @@ export default function Journey({ exit }: { exit: () => void }) {
     });
   }
   const req = {
-    ...a,
+    ...answers,
     cover: kind,
     buildings: kind === "Contents only" ? undefined : Number(a.buildings),
     contents: kind === "Buildings only" ? undefined : Number(a.contents),
@@ -86,19 +126,30 @@ export default function Journey({ exit }: { exit: () => void }) {
     roof: kind === "Contents only" ? "" : a.roof || "",
   } as ComparisonRequest;
   return (
-    <main className="journey">
+    <main className={step === 4 ? "journey results" : "journey"}>
       <div className="wrap">
         <button onClick={() => (step ? move(step - 1) : exit())}>
           <ChevronLeft size={17} />
           {step ? "Back" : "Home"}
         </button>
         <p className="notice">
-          Demo only · Choose fictional answers. Nothing is saved or sent to
-          insurers.
+          Demo only · Choose fictional answers. Only save examples. No answers
+          go to insurers.
         </p>
         {step < 4 && (
           <>
-            <small>Step {step + 1} of 4</small>
+            <div className="rail">
+              {["Home", "Cover", "History", "Review"].map((name, i) => (
+                <button
+                  key={name}
+                  disabled={i >= step}
+                  aria-current={i === step ? "step" : undefined}
+                  onClick={() => move(i)}
+                >
+                  {i < step ? <Check size={16} /> : i + 1} {name}
+                </button>
+              ))}
+            </div>
             <progress value={step + 1} max={4} aria-label="Your progress" />
           </>
         )}
@@ -181,17 +232,24 @@ export default function Journey({ exit }: { exit: () => void }) {
             </button>
           </>
         ) : (
-          <Results request={req} edit={() => move(3)} exit={exit} />
+          <Results
+            answers={answers}
+            request={req}
+            edit={() => move(3)}
+            exit={exit}
+          />
         )}
       </div>
     </main>
   );
 }
 function Results({
+  answers,
   request: r,
   edit,
   exit,
 }: {
+  answers: Saved["answers"];
   request: ComparisonRequest;
   edit: () => void;
   exit: () => void;
@@ -199,7 +257,24 @@ function Results({
   const [sort, order] = useState<Parameters<typeof compare>[2]>("annual");
   const [match, filter] = useState(false),
     [damage, toggle] = useState(false);
-  const list = compare(demo.quote(r), r, sort, match, damage);
+  const quotes = demo.quote(r);
+  const [plans, pick] = useState<string[]>([]);
+  const [message, notify] = useState("");
+  async function save() {
+    notify("Saving…");
+    try {
+      const signed = await account();
+      await library({
+        id: crypto.randomUUID(),
+        date: new Date().toISOString(),
+        answers,
+      });
+      notify(signed ? "Saved to your account" : "Saved in this browser");
+    } catch {
+      notify("Could not save. Try again");
+    }
+  }
+  const list = compare(quotes, r, sort, match, damage);
   return (
     <>
       <p>
@@ -211,73 +286,110 @@ function Results({
         {r.cover} · Excess up to {money(r.excess)} ·{" "}
         <button onClick={edit}>Edit answers</button>
       </p>
-      <label>
-        Sort by
-        <select
-          value={sort}
-          onChange={(e) => order(e.target.value as typeof sort)}
-        >
-          <option value="annual">Annual price, lowest first</option>
-          <option value="excess">Excess, lowest first</option>
-          {!!r.buildings && (
-            <option value="buildings">Buildings, highest first</option>
-          )}
-          {!!r.contents && (
-            <option value="contents">Contents, highest first</option>
-          )}
-        </select>
-      </label>
-      <label>
-        <input
-          type="checkbox"
-          checked={match}
-          onChange={() => filter(!match)}
-        />{" "}
-        Meets cover and excess targets
-      </label>
-      <label>
-        <input
-          type="checkbox"
-          checked={damage}
-          onChange={() => toggle(!damage)}
-        />{" "}
-        Includes accidental damage
-      </label>
+      <button
+        className="cta"
+        onClick={save}
+        disabled={!!message && !message.startsWith("Could")}
+      >
+        <Bookmark size={18} />
+        <span aria-live="polite">{message || "Save comparison"}</span>
+      </button>
+      <p>
+        Saving keeps these example answers in your browser or signed-in account.
+        Manage them under Saved.
+      </p>
+      <div className="filter">
+        <label>
+          Sort by
+          <select
+            value={sort}
+            onChange={(e) => order(e.target.value as typeof sort)}
+          >
+            <option value="annual">Annual price, lowest first</option>
+            <option value="excess">Excess, lowest first</option>
+            {!!r.buildings && (
+              <option value="buildings">Buildings, highest first</option>
+            )}
+            {!!r.contents && (
+              <option value="contents">Contents, highest first</option>
+            )}
+          </select>
+        </label>
+        <label>
+          <input
+            type="checkbox"
+            checked={match}
+            onChange={() => filter(!match)}
+          />{" "}
+          Meets cover and excess targets
+        </label>
+        <label>
+          <input
+            type="checkbox"
+            checked={damage}
+            onChange={() => toggle(!damage)}
+          />{" "}
+          Includes accidental damage
+        </label>
+      </div>
+      {plans.length > 0 && (
+        <Shortlist
+          items={quotes.filter((q) => plans.includes(q.plan))}
+          clear={() => pick([])}
+        />
+      )}
       <p aria-live="polite">
         {list.length} sample policies
         {!list.length && " · Try removing a filter or editing your answers."}
       </p>
-      {list.map((q) => (
-        <article key={q.plan}>
-          <small>Sample policy · {q.plan}</small>
-          <h2>{q.provider.name}</h2>
-          <strong>
-            {money(q.annual)} a year · £{q.monthly.toFixed(2)} a month
-          </strong>
-          <p>
-            {gaps(q, r).join(" · ") || "Meets your cover and excess targets"}
-          </p>
-          <dl>
-            {Object.entries(q.limits).map(([k, v]) => (
-              <div key={k}>
-                <dt>{k}</dt>
-                <dd>{v ? money(v) : "Excluded"}</dd>
-              </div>
-            ))}
-          </dl>
-          <p>Included · {q.benefit}</p>
-          <p>Optional extra · {q.optional}</p>
-          <p>Excludes · {q.exclusion}</p>
-          <details>
-            <summary>Sample policy document</summary>
+      <div className="policies">
+        {list.map((q) => (
+          <article key={q.plan}>
+            <label>
+              <input
+                type="checkbox"
+                checked={plans.includes(q.plan)}
+                disabled={plans.length === 2 && !plans.includes(q.plan)}
+                onChange={() =>
+                  pick(
+                    plans.includes(q.plan)
+                      ? plans.filter((x) => x !== q.plan)
+                      : [...plans, q.plan],
+                  )
+                }
+              />{" "}
+              Compare {q.provider.name}
+            </label>
+            <small>Sample policy · {q.plan}</small>
+            <h2>{q.provider.name}</h2>
+            <strong>
+              {money(q.annual)} a year · £{q.monthly.toFixed(2)} a month
+            </strong>
             <p>
-              {q.document} Only the cover types listed above apply. Optional
-              extras are excluded from the price. This illustration has no
-              contractual value.
+              {gaps(q, r).join(" · ") || "Meets your cover and excess targets"}
             </p>
-          </details>
-        </article>
-      ))}
+            <dl>
+              {Object.entries(q.limits).map(([k, v]) => (
+                <div key={k}>
+                  <dt>{k}</dt>
+                  <dd>{v ? money(v) : "Excluded"}</dd>
+                </div>
+              ))}
+            </dl>
+            <p>Included · {q.benefit}</p>
+            <p>Optional extra · {q.optional}</p>
+            <p>Excludes · {q.exclusion}</p>
+            <details>
+              <summary>Sample policy document</summary>
+              <p>
+                {q.document} Only the cover types listed above apply. Optional
+                extras are excluded from the price. This illustration has no
+                contractual value.
+              </p>
+            </details>
+          </article>
+        ))}
+      </div>
       <button className="cta" onClick={exit}>
         Finish and clear answers
       </button>
