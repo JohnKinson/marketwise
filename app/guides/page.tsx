@@ -1,5 +1,6 @@
+import { lessons, slug } from "../../lib/topics";
 import Link from "next/link";
-export const metadata = { title: "Home insurance guides | Marketwise" };
+export const metadata = { title: "Comparison guides | Marketwise" };
 const guides = [
   [
     "buildings",
@@ -25,7 +26,15 @@ export default function Guides() {
     <main className="journey">
       <div className="wrap">
         <Link href="/">← Marketwise home</Link>
-        <h1>Home insurance guides</h1>
+        <h1>Comparison guides</h1>
+        <div className="directory">
+          {lessons.map((l) => (
+            <Link key={l.title} href={"/" + slug(l.title) + "/"}>
+              {l.title} →
+            </Link>
+          ))}
+        </div>
+        <h2>Home insurance</h2>
         <p>
           Three things to check before comparing policies. These examples are
           general information only.
@@ -35,6 +44,25 @@ export default function Guides() {
             <h2>{title}</h2>
             <p>{a}</p>
             <p>{b}</p>
+          </section>
+        ))}
+        {[
+          [
+            "How do single-item limits work?",
+            "A policy with £40,000 of contents cover may have a £1,000 limit per item. A £1,600 watch could leave a £600 gap before any excess. Check whether it needs listing separately.",
+          ],
+          [
+            "What if my home is empty?",
+            "Check how the policy defines an unoccupied home. A long trip or renovation can trigger special conditions. Ask about inspections, heating and water shut-off before you leave.",
+          ],
+          [
+            "What should I check at renewal?",
+            "Compare cover limits, excesses, exclusions and total annual costs. Check the renewal date and any automatic payment arrangements before switching.",
+          ],
+        ].map(([q, a]) => (
+          <section key={q}>
+            <h2>{q}</h2>
+            <p>{a}</p>
           </section>
         ))}
         <Link className="cta" href="/">

@@ -18,6 +18,7 @@ import {
 import Library from "./Library";
 import type { Saved } from "../lib/saves";
 import Link from "next/link";
+import { slug } from "../lib/topics";
 import Journey from "./Journey";
 const products = [
   ["Home insurance", House],
@@ -123,7 +124,13 @@ export default function Page() {
                           {name} · Demo
                         </button>
                       ) : (
-                        <p key={name}>{name} · Soon</p>
+                        <Link
+                          href={"/" + slug(name) + "/"}
+                          key={name}
+                          target={active ? "_blank" : undefined}
+                        >
+                          {name} guide →
+                        </Link>
                       ),
                     )}
                   </div>
@@ -133,7 +140,12 @@ export default function Page() {
             <Link href="/guides/" target={active ? "_blank" : undefined}>
               Guides
             </Link>
-            <button onClick={() => info("About Marketwise")}>About us</button>
+            <Link
+              href="/about-marketwise/"
+              target={active ? "_blank" : undefined}
+            >
+              About us
+            </Link>
           </nav>
           <button className="login" onClick={() => info("Saved")}>
             <Bookmark size={18} />
@@ -196,7 +208,7 @@ export default function Page() {
               </div>
             </section>
             <section className="wrap catalogue">
-              <h2>What would you like to compare?</h2>
+              <h2>What would you like to explore?</h2>
               <div className="tiles">
                 {products.map(([name, Icon], i) => {
                   const label = (
@@ -205,7 +217,7 @@ export default function Page() {
                       {name}
                       <small>
                         {i ? (
-                          "Coming soon"
+                          "Try example →"
                         ) : (
                           <>
                             Try demo <ArrowRight size={15} />
@@ -215,7 +227,9 @@ export default function Page() {
                     </>
                   );
                   return i ? (
-                    <div key={name}>{label}</div>
+                    <Link key={name} href={"/" + slug(name) + "/"}>
+                      {label}
+                    </Link>
                   ) : (
                     <button key={name} onClick={() => launch()}>
                       {label}
@@ -262,6 +276,28 @@ export default function Page() {
               </div>
             </section>
             <section className="wrap trust">
+              <h2>Questions about the demo</h2>
+              {[
+                [
+                  "Can I buy one of the policies?",
+                  "No. Every provider and price is fictional. You can explore trade-offs without entering any personal details.",
+                ],
+                [
+                  "How do I compare two policies?",
+                  "Tick Compare on two results. Scroll up to Your shortlist to see premiums, excesses and exclusions together. Clear the shortlist to start again.",
+                ],
+                [
+                  "Where are my saved examples?",
+                  "Open Saved at the top of the page in the same browser. Review your answers or delete an example. The prices are recalculated each time.",
+                ],
+              ].map(([q, a]) => (
+                <details key={q}>
+                  <summary>{q}</summary>
+                  <p>{a}</p>
+                </details>
+              ))}
+            </section>
+            <section className="wrap trust">
               <h2>Behind the comparison</h2>
               {(
                 ["How we compare", "How we make money", "Privacy"] as Topic[]
@@ -269,6 +305,7 @@ export default function Page() {
                 <details key={k}>
                   <summary>{k}</summary>
                   <p>{notes[k]}</p>
+                  <Link href={"/" + slug(k) + "/"}>Read more →</Link>
                 </details>
               ))}
             </section>
@@ -279,9 +316,13 @@ export default function Page() {
             <Brand />
             <div className="links">
               {(Object.keys(notes) as Topic[]).slice(0, -1).map((k) => (
-                <button key={k} onClick={() => info(k)}>
+                <Link
+                  key={k}
+                  href={"/" + slug(k) + "/"}
+                  target={active ? "_blank" : undefined}
+                >
                   {k}
-                </button>
+                </Link>
               ))}
             </div>
             <small>

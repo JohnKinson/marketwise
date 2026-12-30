@@ -791,3 +791,89 @@ thead {
     width: 92%;
   }
 }
+.options a,
+.links a,
+.directory a,
+.trust a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 600;
+}
+.tiles a:hover {
+  border-color: var(--pine);
+  background: var(--cream);
+}
+.tiles a small,
+.trust a {
+  color: var(--pine);
+}
+.links a:hover,
+.trust a:hover {
+  text-decoration: underline;
+}
+.directory {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 8px;
+  margin-bottom: 40px;
+}
+.directory a {
+  background: white;
+  border-radius: 10px;
+  padding: 12px 18px;
+}
+.booknav {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  padding: 12px 0 32px;
+}
+.reading .eyebrow {
+  justify-content: start;
+  margin: 18px 0;
+}
+.reading .eyebrow:after {
+  display: none;
+}
+.note {
+  padding: 26px 0 10px;
+  border-bottom: 1px solid var(--line);
+}
+.note p,
+.reading .wrap > p:not(.notice, .eyebrow) {
+  font-size: 18px;
+  line-height: 1.7;
+}
+.note + .booknav {
+  padding-top: 30px;
+}
+.explore select {
+  margin-top: 12px;
+}
+.cost {
+  padding: 10px 0;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 6px;
+  font-size: 18px;
+}
+.cost small,
+.cost div {
+  grid-column: 1/-1;
+}
+.cost div {
+  height: 10px;
+  border-radius: 5px;
+  background: var(--pine);
+}
+.cost + .cost div {
+  background: var(--gold);
+}
+.explore details {
+  padding-bottom: 0;
+}
+.trust + .trust {
+  padding-top: 0;
+}
