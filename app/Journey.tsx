@@ -11,8 +11,8 @@ import type { ComparisonRequest } from "../lib/domain";
 type Field = keyof ComparisonRequest;
 type Question = [Field, string, string[], string?];
 
-const baseHome: Question[] = [
-  ["location", "Example location", ["York", "Cardiff", "Glasgow", "Belfast"]],
+const home: Question[] = [
+  ["location", "Location", []],
   [
     "type",
     "Property type",
@@ -69,31 +69,44 @@ const belongings: Question = [
   "Use the cost to replace all belongings as new.",
 ];
 const numeric = ["buildings", "contents", "excess"];
+function exampleHome(us: boolean) {
+  return {
+    location: us ? "Boston" : "York",
+    type: "Semi-detached",
+    bedrooms: "3",
+    tenure: "Mortgaged",
+    occupancy: "Main residence",
+    cover: "Buildings and contents",
+    age: "1950–1999",
+    walls: "Brick",
+    roof: "Tile",
+    buildings: "300000",
+    contents: "40000",
+    insured: "No",
+    claims: "None",
+    excess: "200",
+  };
+}
 export default function Journey({
+  preview,
   exit,
   initial,
   us,
 }: {
+  preview: boolean;
   initial?: Saved;
   us: boolean;
   exit: () => void;
 }) {
   const [a, set] = useState<Partial<Record<Field, string>>>(
-    initial?.answers || {},
+    initial?.answers || (preview ? exampleHome(us) : {}),
   );
   const [guided, guide] = useState(false);
   const [position, advance] = useState(0);
-  const [step, go] = useState(initial ? 3 : 0);
+  const [step, go] = useState(preview ? 4 : initial ? 3 : 0);
   const [error, fail] = useState(false);
   const heading = useRef<HTMLHeadingElement>(null);
   const { text, money, fee } = regional(us);
-  const home: Question[] = [...baseHome];
-  if (us)
-    home[0] = [
-      "location",
-      "Example location",
-      ["Boston", "Chicago", "Austin", "Seattle"],
-    ];
   function format(k: Field, v: string) {
     return numeric.includes(k)
       ? money(Number(v))
@@ -104,25 +117,23 @@ export default function Journey({
   const place = us ? "City or ZIP code" : "Town, city or postcode";
   const valid = validPlace(a.location || "", us);
   const locationInput = (
-    <div className="place">
+    <div key="location" className="place field">
       <label htmlFor="location">{place}</label>
       <input
         id="location"
         autoComplete="off"
         maxLength={60}
-        placeholder={us ? "e.g. Denver or 80202" : "e.g. Swansea or SA1 1AA"}
+        aria-describedby="locationHint"
+        required
         value={a.location || ""}
         aria-invalid={error && !valid}
         onChange={(e) => set({ ...a, location: e.target.value })}
       />
       {error && !valid && (
-        <span role="alert">
-          Enter a {place.toLowerCase()} or choose an example.
-        </span>
+        <span role="alert">Enter a valid {place.toLowerCase()}.</span>
       )}
-      <small>
-        Use an example area only. No street address. Location doesn’t affect
-        sample prices.
+      <small id="locationHint">
+        Use a sample area. No street address needed.
       </small>
     </div>
   );
@@ -269,17 +280,20 @@ export default function Journey({
                       } as Partial<Record<Field, string>>
                     )[k] || text(label)}
                   </h2>
-                  <p>
-                    {(hint && text(hint)) ||
-                      (renting && step === 1
-                        ? "We’ll compare contents only because you rent."
-                        : "Select an example to continue.")}
-                  </p>
+                  {k !== "location" && (
+                    <p>
+                      {(hint && text(hint)) ||
+                        (renting && step === 1
+                          ? "We’ll compare contents only because you rent."
+                          : "Select an example to continue.")}
+                    </p>
+                  )}
                   {renting && k === "contents" && (
                     <p>{text("Contents only")} for this rented home.</p>
                   )}
                   {k === "location" && (
                     <form
+                      noValidate
                       onSubmit={(e) => {
                         e.preventDefault();
                         if (valid) move(0, 1);
@@ -341,22 +355,7 @@ export default function Journey({
                 type="button"
                 className="example"
                 onClick={() => {
-                  set({
-                    location: us ? "Boston" : "York",
-                    type: "Semi-detached",
-                    bedrooms: "3",
-                    tenure: "Mortgaged",
-                    occupancy: "Main residence",
-                    cover: "Buildings and contents",
-                    age: "1950–1999",
-                    walls: "Brick",
-                    roof: "Tile",
-                    buildings: "300000",
-                    contents: "40000",
-                    insured: "No",
-                    claims: "None",
-                    excess: "200",
-                  });
+                  set(exampleHome(us));
                   move(3);
                 }}
               >
@@ -370,41 +369,45 @@ export default function Journey({
                   : "For this rented home we’ll compare contents only. The landlord normally arranges buildings cover."}
               </p>
             )}
-            {groups[step].map(([k, label, choices, hint]) => (
-              <fieldset
-                className="field"
-                key={k}
-                aria-describedby={hint ? k + "hint" : undefined}
-              >
-                <legend>{text(label)}</legend>
-                {k === "location" && locationInput}
-                {hint && <p id={k + "hint"}>{text(hint)}</p>}
-                <div className="picks">
-                  {choices.map((c, i) => (
-                    <label key={c}>
-                      <input
-                        type="radio"
-                        required={k !== "location"}
-                        name={k}
-                        id={i === 0 && k !== "location" ? k : undefined}
-                        value={c}
-                        checked={a[k] === c}
-                        aria-describedby={
-                          error && !a[k] ? k + "error" : undefined
-                        }
-                        onChange={() => set({ ...a, [k]: c })}
-                      />
-                      {format(k, c)}
-                    </label>
-                  ))}
-                </div>
-                {error && k !== "location" && !a[k] && (
-                  <span role="alert" id={k + "error"}>
-                    Choose an option for {label.toLowerCase()}.
-                  </span>
-                )}
-              </fieldset>
-            ))}
+            {groups[step].map(([k, label, choices, hint]) =>
+              k === "location" ? (
+                locationInput
+              ) : (
+                <fieldset
+                  className="field"
+                  key={k}
+                  aria-describedby={hint ? k + "hint" : undefined}
+                >
+                  <legend>{text(label)}</legend>
+
+                  {hint && <p id={k + "hint"}>{text(hint)}</p>}
+                  <div className="picks">
+                    {choices.map((c, i) => (
+                      <label key={c}>
+                        <input
+                          type="radio"
+                          required
+                          name={k}
+                          id={i === 0 ? k : undefined}
+                          value={c}
+                          checked={a[k] === c}
+                          aria-describedby={
+                            error && !a[k] ? k + "error" : undefined
+                          }
+                          onChange={() => set({ ...a, [k]: c })}
+                        />
+                        {format(k, c)}
+                      </label>
+                    ))}
+                  </div>
+                  {error && !a[k] && (
+                    <span role="alert" id={k + "error"}>
+                      Choose an option for {label.toLowerCase()}.
+                    </span>
+                  )}
+                </fieldset>
+              ),
+            )}
             <button className="cta">
               Continue <ArrowRight />
             </button>

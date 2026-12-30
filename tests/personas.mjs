@@ -96,7 +96,7 @@ for (const [i, [name, width, market, path, x, y]] of trials.entries()) {
         );
         assert.match(await p.locator(".example").first().innerText(), /0 of 5/);
         await p.locator("#location").fill("SW1A 1AA");
-        for (const group of (await p.locator("fieldset").all()).slice(1)) {
+        for (const group of await p.locator("fieldset").all()) {
           await group.getByRole("radio").first().press("Space");
         }
         await click("Continue");

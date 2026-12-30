@@ -96,7 +96,9 @@ export default function Page() {
     close();
     dialog.current?.showModal();
   }
-  function launch(item?: Saved) {
+  const [preview, setPreview] = useState(false);
+  function launch(item?: Saved, sample = false) {
+    setPreview(sample);
     pending.current?.abort();
     select(item);
     dialog.current?.close();
@@ -186,7 +188,8 @@ export default function Page() {
       <div id="main" onClick={close}>
         {active ? (
           <Journey
-            key={selected?.id || "new"}
+            preview={preview}
+            key={selected?.id || (preview ? "sample" : "new")}
             us={selected ? selected.answers.market === "US" : us}
             initial={selected}
             exit={() => {
@@ -219,22 +222,28 @@ export default function Page() {
                     </select>
                   </div>
                   <h1>
-                    Protect your home.
+                    See what your
                     <br />
-                    Know your <em>{us ? "coverage." : "cover."}</em>
+                    money <em>covers.</em>
                   </h1>
                   <p>
-                    See what each policy covers, what it leaves out and how much
-                    you’d pay if you made a claim.
+                    Explore four sample policies. Compare what’s included and
+                    how much you’d pay if you made a claim.
                   </p>
-                  <button className="cta" onClick={() => launch()}>
-                    Compare home insurance <ArrowRight size={21} />
-                  </button>
-                  <Link className="learn" href="/car-insurance/">
-                    Compare car insurance →
-                  </Link>
+                  <div className="startActions">
+                    <button className="cta" onClick={() => launch()}>
+                      Compare home insurance <ArrowRight size={20} />
+                    </button>
+                    <button
+                      className="previewLink"
+                      onClick={() => launch(undefined, true)}
+                    >
+                      See sample results <ArrowRight size={17} />
+                    </button>
+                  </div>
                   <small>
-                    <ShieldCheck size={17} /> Try the demo with fictional quotes
+                    <ShieldCheck size={17} /> Fictional prices · No sign-up or
+                    personal details
                   </small>
                 </div>
                 <div
@@ -249,42 +258,31 @@ export default function Page() {
               </div>
             </section>
             <section className="wrap catalogue">
-              {["Insurance", "Household bills"].map((group, index) => (
-                <div key={group}>
-                  <h2>{group}</h2>
-                  <div className="tiles">
-                    {products
-                      .slice(index ? 2 : 0, index ? 6 : 2)
-                      .map(([name, Icon]) => {
-                        const i = name !== "Home insurance";
-                        const label = (
-                          <>
-                            <Icon size={33} strokeWidth={1.6} />
-                            {name}
-                            <small>
-                              {i ? (
-                                "Compare examples →"
-                              ) : (
-                                <>
-                                  Try demo <ArrowRight size={15} />
-                                </>
-                              )}
-                            </small>
-                          </>
-                        );
-                        return i ? (
-                          <Link key={name} href={"/" + slug(name) + "/"}>
-                            {label}
-                          </Link>
-                        ) : (
-                          <button key={name} onClick={() => launch()}>
-                            {label}
-                          </button>
-                        );
-                      })}
-                  </div>
-                </div>
-              ))}
+              <h2>What else would you like to compare?</h2>
+              <div className="tiles">
+                {products.slice(1).map(([name, Icon], index) => (
+                  <Link key={name} href={"/" + slug(name) + "/"}>
+                    <span className="categoryIcon">
+                      <Icon size={26} strokeWidth={1.8} />
+                    </span>
+                    <span>
+                      {name}
+                      <small>
+                        {
+                          [
+                            us ? "Deductibles & repairs" : "Excess & repairs",
+                            "Electricity costs",
+                            "Speed & setup fees",
+                            "Sports packages",
+                            "Mobile data plans",
+                          ][index]
+                        }
+                      </small>
+                    </span>
+                    <ArrowRight size={17} />
+                  </Link>
+                ))}
+              </div>
             </section>
             <section className="how">
               <div className="wrap">

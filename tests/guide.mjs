@@ -18,9 +18,12 @@ try {
       p.getByRole("button", { name, exact: true }).click();
     await click("Compare home insurance");
     await click("Guide me");
-    await click("Cardiff");
+    await p.locator("#location").fill("Cardiff");
+    await click("Continue");
     await click("Back");
-    await click("York");
+    assert.equal(await p.inputValue("#location"), "Cardiff");
+    await p.locator("#location").fill("York");
+    await click("Continue");
     await click("Flat");
     await click("2");
     await click(owner ? "Mortgaged" : "Rented");

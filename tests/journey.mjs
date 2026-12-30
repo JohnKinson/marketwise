@@ -29,6 +29,8 @@ try {
     await btn("Compare home insurance");
     await btn("Continue");
     await page.waitForSelector("[role=alert]");
+    assert.equal(await page.locator("input[name=location]").count(), 0);
+    await page.locator("#location").fill("CF10 1EP");
     const fill = async () => {
       for (const s of await page.locator("fieldset.field").all())
         await s.getByRole("radio").first().check();
