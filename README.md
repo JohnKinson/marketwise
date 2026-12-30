@@ -109,3 +109,28 @@ The browser submits a topic index only when asked. The Worker sends only the
 corresponding written answer to Workers AI. Configure Access and rate limits,
 verify model availability, costs and data processing terms, and check generated
 explanations retain the original meaning before enabling for testers.
+
+## Marketwise Compare release checks
+
+The wordmark remains Marketwise. The planned project slug is marketwisecompare.
+Use npm run build:compare after the GitHub repository rename. The interim
+build:pages script still targets the existing /marketwise/ site. Never publish
+the repository root or a subpath build to a root domain. Include .nojekyll.
+Use npm run build:cloudflare for an internal root-domain test with Access and AI.
+Run npm ci in backend first and use the pinned Wrangler there. Configure D1,
+Access policies, request limits and the custom hostname before deploying.
+Verify Access and AI in staging. The static release does not require either.
+
+Run node tests/guide.mjs for guided owner/renter paths, shortfalls, claim costs
+and a local calendar event. Like journey, topics and ask tests, set TEST_URL to
+the served path including the trailing slash. The reminder contains no answers
+and is imported manually by the visitor. Print uses the browser print dialogue.
+Policy explanations use arithmetic on the current synthetic quotes.
+
+Run node tests/panel.mjs with Node 24 for the separate server adapter prototype.
+backend/panel.ts exercises fictional quote, decline, timeout, malformed offer and
+outage handling. It is disconnected from the demo and has no live network endpoint.
+Do not connect it directly to customer traffic. Partner-specific schema validation,
+fee and instalment normalisation, permitted document hosts, consent and audit
+records must follow an agreed integration contract. Never send only the best
+response when a panel member times out. Display incomplete coverage explicitly.

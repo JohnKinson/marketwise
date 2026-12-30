@@ -1,9 +1,13 @@
+import { Difference } from "./PolicyGuide";
+import type { ComparisonRequest } from "../lib/domain";
 import type { Quote } from "../lib/domain";
 export default function Shortlist({
   items,
+  request,
   clear,
 }: {
   items: Quote[];
+  request: ComparisonRequest;
   clear: () => void;
 }) {
   const rows: [string, (q: Quote) => string][] = [
@@ -35,6 +39,7 @@ export default function Shortlist({
             Annual price difference{" "}
             <strong>£{Math.abs(items[0].annual - items[1].annual)}</strong>
           </p>
+          <Difference items={items} request={request} />
           <table>
             <thead>
               <tr>

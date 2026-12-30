@@ -1,5 +1,5 @@
 {
-  "name": "marketwise",
+  "name": "marketwisecompare",
   "main": "worker.mjs",
   "ai": { "binding": "AI" },
   "compatibility_date": "2025-09-01",
@@ -9,7 +9,7 @@
   "d1_databases": [
     {
       "binding": "DB",
-      "database_name": "marketwise",
+      "database_name": "marketwisecompare",
       "database_id": "REPLACE_ME"
     }
   ],

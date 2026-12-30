@@ -53,7 +53,9 @@ export default async function Topic(props: Props) {
         ))}
         {["Contact", "Accessibility"].includes(title) && (
           <p>
-            <a href="https://github.com/JohnKinson/marketwise/issues">
+            <a
+              href={`https://github.com/JohnKinson/${process.env.NEXT_PUBLIC_BASE_PATH?.slice(1) || "marketwisecompare"}/issues`}
+            >
               Public feedback tracker ↗
             </a>
           </p>

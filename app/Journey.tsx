@@ -1,10 +1,11 @@
+import { Summary, Reminder } from "./PolicyGuide";
 import { library, account, type Saved } from "../lib/saves";
 import Shortlist from "./Shortlist";
 import { Bookmark, Check } from "lucide-react";
 import { useState, useRef } from "react";
 import { ArrowRight, ChevronLeft } from "lucide-react";
 import { demo } from "../lib/demo";
-import { compare, gaps } from "../lib/compare";
+import { compare } from "../lib/compare";
 import type { ComparisonRequest } from "../lib/domain";
 type Field = keyof ComparisonRequest;
 type Question = [Field, string, string[], string?];
@@ -80,6 +81,8 @@ export default function Journey({
   const [a, set] = useState<Partial<Record<Field, string>>>(
     initial?.answers || {},
   );
+  const [guided, guide] = useState(false);
+  const [position, advance] = useState(0);
   const [step, go] = useState(initial ? 3 : 0);
   const [error, fail] = useState(false);
   const heading = useRef<HTMLHeadingElement>(null);
@@ -108,7 +111,8 @@ export default function Journey({
     groups.flat().map(([key]) => [key, a[key]]),
   );
   answers.cover = kind;
-  function move(n: number) {
+  function move(n: number, offset = 0) {
+    advance(offset);
     go(n);
     fail(false);
     requestAnimationFrame(() => {
@@ -128,9 +132,20 @@ export default function Journey({
   return (
     <main className={step === 4 ? "journey results" : "journey"}>
       <div className="wrap">
-        <button onClick={() => (step ? move(step - 1) : exit())}>
+        <button
+          onClick={() =>
+            guided && position
+              ? move(step, position - 1)
+              : step
+                ? move(
+                    step - 1,
+                    guided && step <= 3 ? groups[step - 1].length - 1 : 0,
+                  )
+                : exit()
+          }
+        >
           <ChevronLeft size={17} />
-          {step ? "Back" : "Home"}
+          {step || position ? "Back" : "Home"}
         </button>
         <p className="notice">
           Demo only · Choose fictional answers. Only save examples. No answers
@@ -164,7 +179,85 @@ export default function Journey({
             ][step]
           }
         </h1>
-        {step < 3 ? (
+        {step < 3 && (
+          <div className="switcher">
+            <button
+              aria-pressed={!guided}
+              onClick={() => {
+                guide(false);
+                move(step);
+              }}
+            >
+              Full form
+            </button>
+            <button
+              aria-pressed={guided}
+              onClick={() => {
+                guide(true);
+                move(step);
+              }}
+            >
+              Guide me
+            </button>
+          </div>
+        )}
+        {step < 3 && guided ? (
+          <section className="coach" key={step + "-" + position}>
+            {groups[step]
+              .slice(position, position + 1)
+              .map(([k, label, choices, hint]) => (
+                <div key={k}>
+                  <small>Question {position + 1} in this section</small>
+                  <h2>
+                    {(
+                      {
+                        location: "Where is our example home?",
+                        type: "What kind of home is it?",
+                        bedrooms: "How many bedrooms does it have?",
+                        tenure: "Do you rent or own this home?",
+                        cover: "What would you like to protect?",
+                        walls: "What are the outside walls made of?",
+                        roof: "What covers the roof?",
+                        buildings: "How much would it cost to rebuild?",
+                        contents: "What would replacing your belongings cost?",
+                        insured: "Is the property already insured?",
+                        claims: "How many claims were made in five years?",
+                        claimType: "What was the last claim for?",
+                        excess: "What’s the most you’d pay towards a claim?",
+                      } as Partial<Record<Field, string>>
+                    )[k] || label}
+                  </h2>
+                  <p>
+                    {hint ||
+                      (renting && step === 1
+                        ? "We’ll compare contents only because you rent."
+                        : "Select an example to continue.")}
+                  </p>
+                  {renting && k === "contents" && (
+                    <p>We’ll compare contents only for this rented home.</p>
+                  )}
+                  <div className="answers">
+                    {choices.map((c) => (
+                      <button
+                        key={c}
+                        aria-pressed={a[k] === c}
+                        onClick={() => {
+                          set({ ...a, [k]: c });
+                          const more =
+                            position < groups[step].length - 1 || k === "cover";
+                          if (more) move(step, position + 1);
+                          else move(step + 1);
+                        }}
+                      >
+                        {format(k, c)}
+                        <ArrowRight size={17} />
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              ))}
+          </section>
+        ) : step < 3 ? (
           <form
             noValidate
             onSubmit={(e) => {
@@ -334,6 +427,7 @@ function Results({
       </div>
       {plans.length > 0 && (
         <Shortlist
+          request={r}
           items={quotes.filter((q) => plans.includes(q.plan))}
           clear={() => pick([])}
         />
@@ -365,9 +459,7 @@ function Results({
             <strong>
               {money(q.annual)} a year · £{q.monthly.toFixed(2)} a month
             </strong>
-            <p>
-              {gaps(q, r).join(" · ") || "Meets your cover and excess targets"}
-            </p>
+            <Summary q={q} r={r} />
             <dl>
               {Object.entries(q.limits).map(([k, v]) => (
                 <div key={k}>
@@ -376,9 +468,7 @@ function Results({
                 </div>
               ))}
             </dl>
-            <p>Included · {q.benefit}</p>
-            <p>Optional extra · {q.optional}</p>
-            <p>Excludes · {q.exclusion}</p>
+
             <details>
               <summary>Sample policy document</summary>
               <p>
@@ -390,6 +480,7 @@ function Results({
           </article>
         ))}
       </div>
+      <Reminder />
       <button className="cta" onClick={exit}>
         Finish and clear answers
       </button>

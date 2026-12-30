@@ -938,3 +938,99 @@ footer,
     display: none;
   }
 }
+.switcher,
+.answers {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+.switcher button,
+.answers button {
+  background: white;
+  border: 1px solid #92a69a;
+  border-radius: 12px;
+  padding: 12px;
+  text-decoration: none !important;
+}
+.switcher [aria-pressed="true"],
+.answers [aria-pressed="true"] {
+  background: var(--pine);
+  color: white;
+}
+.answers button {
+  justify-content: space-between;
+  text-align: left;
+}
+.answers button:hover,
+.switcher button:hover {
+  outline: 2px solid var(--gold);
+}
+.coach h2 {
+  margin-top: 14px;
+  font-size: clamp(23px, 4vw, 32px);
+}
+.fit {
+  background: #edf5e9;
+  padding: 18px;
+  margin: 16px 0;
+  border-radius: 12px;
+}
+.fit.warn {
+  background: #fff4d5;
+}
+.fit ul {
+  padding-left: 20px;
+}
+.fit p:last-child {
+  margin-bottom: 0;
+}
+input[type="date"] {
+  display: block;
+  width: 100%;
+  height: 48px;
+  margin: 10px 0;
+  font: inherit;
+}
+@media (max-width: 530px) {
+  .answers {
+    grid-template-columns: 1fr;
+  }
+  .fit {
+    padding: 12px;
+  }
+  .policies article {
+    padding: 16px;
+  }
+}
+@media print {
+  body:has(.short table)
+    :is(
+      header,
+      footer,
+      button,
+      .policies,
+      .filter,
+      .ask,
+      details,
+      .journey .wrap > p:not(.notice)
+    ) {
+    display: none !important;
+  }
+  .journey,
+  .journey section {
+    padding: 0;
+    box-shadow: none;
+  }
+  .short table {
+    font-size: 13px;
+    break-inside: avoid;
+  }
+  .short td,
+  .short th {
+    padding: 6px;
+  }
+  .journey h1 {
+    font-size: 24px;
+  }
+}
