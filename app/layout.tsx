@@ -1,3 +1,4 @@
+import Ask from "./Ask";
 import "@fontsource-variable/dm-sans/wght.css";
 import "@fontsource-variable/lora/wght.css";
 import "@fontsource-variable/lora/wght-italic.css";
@@ -26,6 +27,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         }
       >
         {children}
+        <Ask />
       </body>
     </html>
   );

@@ -95,3 +95,17 @@ privacy, abuse controls and retention before opening registration.
    Cloudflare environment. No credentials belong in the client or Git.
 5. Verify login, logout, isolation between two users and deletion on staging.
    Local saves remain on the device and are never automatically uploaded.
+
+## Ask Marketwise
+
+The public helper uses a small, local naive Bayes topic classifier and authored
+answers in lib/help.json. It does not generate quotes, recommend providers or
+read the questionnaire. It can misunderstand ambiguous terms. Review new examples
+with compliance before live use. Run node tests/ask.mjs against the test server.
+
+Optional internal Cloudflare mode requires the authenticated Worker above and
+NEXT_PUBLIC_WORKERS_AI=true at build time. Keep this off for GitHub Pages.
+The browser submits a topic index only when asked. The Worker sends only the
+corresponding written answer to Workers AI. Configure Access and rate limits,
+verify model availability, costs and data processing terms, and check generated
+explanations retain the original meaning before enabling for testers.

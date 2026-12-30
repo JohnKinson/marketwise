@@ -1,3 +1,4 @@
+import help from "../lib/help.json" with { type: "json" };
 import { createRemoteJWKSet, jwtVerify } from "jose";
 const keys = new Map();
 const reply = (body, status = 200) =>
@@ -31,6 +32,36 @@ export async function handle(request, env, verify = identity) {
     return reply(null, 401);
   }
   if (!owner) return reply(null, 401);
+  if (url.pathname === "/api/explain") {
+    if (!env.AI) return reply(null, 503);
+    if (
+      request.method !== "POST" ||
+      request.headers.get("Origin") !== url.origin ||
+      request.headers.get("Content-Type") !== "application/json"
+    )
+      return reply(null, 403);
+    if (Number(request.headers.get("Content-Length") ?? Infinity) > 100)
+      return reply(null, 413);
+    const index = (await request.json().catch(() => null))?.index;
+    if (!Number.isInteger(index) || !help[index]) return reply(null, 400);
+    try {
+      const result = await env.AI.run("@cf/meta/llama-3.1-8b-instruct-fast", {
+        messages: [
+          {
+            role: "system",
+            content:
+              "Shorten this text to plain British English. Retain qualifications and numbers. Add no facts or advice.",
+          },
+          { role: "user", content: help[index][2] },
+        ],
+        max_tokens: 110,
+      });
+      if (!result.response) return reply(null, 502);
+      return reply({ text: result.response });
+    } catch {
+      return reply(null, 502);
+    }
+  }
   if (url.pathname === "/api/login")
     return Response.redirect(url.origin + "/", 303);
   if (url.pathname === "/api/session") return reply(true);

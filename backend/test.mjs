@@ -49,3 +49,21 @@ assert.equal((await (await call("DELETE", "b")).json()).length, 0);
 assert.equal((await (await call("GET", "a")).json())[0].id, id);
 assert.equal((await (await call("DELETE", "a")).json()).length, 0);
 console.log("Worker storage and access checks passed");
+const explain = (index) =>
+  handle(
+    new Request("https://demo.test/api/explain", {
+      method: "POST",
+      headers: {
+        Origin: "https://demo.test",
+        "Content-Type": "application/json",
+        "Content-Length": "30",
+      },
+      body: JSON.stringify({ index }),
+    }),
+    {
+      AI: { run: async (_, args) => ({ response: args.messages[1].content }) },
+    },
+    async () => "tester",
+  );
+assert.equal((await explain(999)).status, 400);
+assert.match((await (await explain(0)).json()).text, /£650/);

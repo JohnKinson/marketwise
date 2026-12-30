@@ -877,3 +877,64 @@ thead {
 .trust + .trust {
   padding-top: 0;
 }
+.ask {
+  position: fixed;
+  bottom: 18px;
+  right: 18px;
+  z-index: 2;
+  background: var(--pine);
+  color: white;
+  padding: 12px 19px;
+  border-radius: 40px;
+  border: 2px solid white;
+  box-shadow: 0 3px 16px #153c2033;
+}
+.assistant {
+  max-height: 85dvh;
+  overflow: auto;
+}
+.assistant button:not([aria-label]) {
+  float: none;
+  display: flex;
+  text-align: left;
+}
+.assistant input {
+  display: block;
+  width: 100%;
+  height: 46px;
+  margin: 6px 0 12px;
+  padding: 8px;
+  border: 1px solid #526856;
+  border-radius: 8px;
+  font: inherit;
+}
+.assistant .cta {
+  padding: 10px 20px;
+  font-size: 16px;
+}
+.assistant details {
+  margin-top: 18px;
+}
+.answer {
+  background: var(--cream);
+  padding: 16px;
+  margin-top: 16px;
+  border-radius: 12px;
+}
+.answer p:last-child {
+  margin-bottom: 0;
+}
+footer,
+.journey {
+  padding-bottom: 96px;
+}
+@media (max-width: 760px) {
+  .ask {
+    padding: 12px;
+    right: 8px;
+    bottom: 8px;
+  }
+  .ask span {
+    display: none;
+  }
+}
