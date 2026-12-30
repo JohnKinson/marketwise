@@ -1,4 +1,4 @@
-:HL["/marketwise/_next/static/css/28183e6da23018d8.css","style"]
+:HL["/marketwise/_next/static/css/956812ccd69ebffd.css","style"]
 2:[["children",{"s":"__PAGE__","h":160}]]
 1:[["children",{"s":{"n":"slug","t":"d","k":"mortgages","s":["_not-found","_global-error","guides"]},"h":131168,"c":"$Q2"}]]
-0:{"b":"RzbmCl1oa4IyCDR6dR0lE","t":{"t":{"s":"","h":262224,"c":"$Q1"}}}
+0:{"b":"GaJQhaI1UAFe_uCe8xHqa","t":{"t":{"s":"","h":262224,"c":"$Q1"}}}
