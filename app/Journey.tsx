@@ -276,7 +276,7 @@ export default function Journey({
                         : "Select an example to continue.")}
                   </p>
                   {renting && k === "contents" && (
-                    <p>We’ll compare contents only for this rented home.</p>
+                    <p>{text("Contents only")} for this rented home.</p>
                   )}
                   {k === "location" && (
                     <form
@@ -329,8 +329,11 @@ export default function Journey({
           >
             {step === 0 && Object.keys(a).length > 0 && (
               <div className="example">
-                {home.filter(([key]) => a[key]).length} of {home.length}{" "}
-                answered
+                {
+                  home.filter(([key]) => (key === "location" ? valid : a[key]))
+                    .length
+                }{" "}
+                of {home.length} answered
               </div>
             )}
             {step === 0 && !Object.keys(a).length && (
@@ -362,8 +365,9 @@ export default function Journey({
             )}
             {renting && step === 1 && (
               <p>
-                For this rented home we’ll compare contents only. The landlord
-                normally arranges buildings cover.
+                {us
+                  ? "This renters example compares personal property only. It excludes liability and additional living expenses."
+                  : "For this rented home we’ll compare contents only. The landlord normally arranges buildings cover."}
               </p>
             )}
             {groups[step].map(([k, label, choices, hint]) => (
@@ -412,7 +416,7 @@ export default function Journey({
                 <button className="edit" onClick={() => move(i)}>
                   Edit {["home", "cover", "history"][i]}
                 </button>
-                {i === 1 && renting && <p>Contents only (rented)</p>}
+                {i === 1 && renting && <p>{text("Contents only")} (rented)</p>}
                 {group.map(([k, l]) => (
                   <p key={k}>
                     {text(l)} <strong>{format(k, a[k]!)}</strong>
@@ -469,6 +473,10 @@ function Results({
     }
   }
   const list = compare(quotes, r, sort, match, damage);
+  const hidden = quotes
+    .filter((q) => plans.includes(q.plan) && !list.includes(q))
+    .map((q) => q.provider.name);
+
   return (
     <>
       <p>
@@ -526,8 +534,21 @@ function Results({
           Includes accidental damage
         </label>
       </div>
+      {(match || damage) && (
+        <div>
+          <button
+            onClick={() => {
+              filter(false);
+              toggle(false);
+            }}
+          >
+            Reset filters
+          </button>
+        </div>
+      )}
       {plans.length > 0 && (
         <Shortlist
+          outsideFilters={hidden}
           request={r}
           items={quotes.filter((q) => plans.includes(q.plan))}
           clear={() => pick([])}

@@ -4,10 +4,12 @@ import type { ComparisonRequest } from "../lib/domain";
 import type { Quote } from "../lib/domain";
 export default function Shortlist({
   items,
+  outsideFilters,
   request,
   clear,
 }: {
   items: Quote[];
+  outsideFilters: string[];
   request: ComparisonRequest;
   clear: () => void;
 }) {
@@ -31,6 +33,12 @@ export default function Shortlist({
   return (
     <section className="short">
       <h2>Your shortlist</h2>
+      {outsideFilters.length > 0 && (
+        <p role="status" className="notice">
+          Still on your shortlist but outside the current filters —{" "}
+          {outsideFilters.join(", ")}.
+        </p>
+      )}
       {items.length === 1 ? (
         <p>
           {items[0].provider.name} selected. Pick one more below to compare.

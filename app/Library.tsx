@@ -1,3 +1,4 @@
+import { regional } from "../lib/market";
 import { useState, useEffect } from "react";
 import {
   library,
@@ -48,11 +49,18 @@ export default function Library({ resume }: { resume: (item: Saved) => void }) {
           <div className="saved" key={item.id}>
             <strong>
               {item.answers.market || "UK"} · {item.answers.location} ·{" "}
-              {item.answers.type}
+              {regional(item.answers.market === "US").text(
+                item.answers.type || "",
+              )}
             </strong>
             <br />
-            {item.answers.cover} ·{" "}
-            {new Date(item.date).toLocaleDateString("en-GB")}
+            {regional(item.answers.market === "US").text(
+              item.answers.cover || "",
+            )}{" "}
+            ·{" "}
+            {new Date(item.date).toLocaleDateString(
+              item.answers.market === "US" ? "en-US" : "en-GB",
+            )}
             <br />
             <button onClick={() => resume(item)}>Review answers</button>{" "}
             <button
