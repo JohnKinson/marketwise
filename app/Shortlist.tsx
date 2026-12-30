@@ -1,3 +1,4 @@
+import { regional } from "../lib/market";
 import { Difference } from "./PolicyGuide";
 import type { ComparisonRequest } from "../lib/domain";
 import type { Quote } from "../lib/domain";
@@ -10,15 +11,16 @@ export default function Shortlist({
   request: ComparisonRequest;
   clear: () => void;
 }) {
+  const { symbol, text } = regional(request.market === "US");
   const rows: [string, (q: Quote) => string][] = [
-    ["Annual premium", (q) => "£" + q.annual],
-    ["Monthly premium", (q) => "£" + q.monthly.toFixed(2)],
+    ["Annual premium", (q) => symbol + q.annual],
+    ["Monthly premium", (q) => symbol + q.monthly.toFixed(2)],
     ...(["buildings", "contents", "excess"] as const).map(
       (key): [string, (q: Quote) => string] => [
         key,
         (q) =>
           q.limits[key]
-            ? "£" + q.limits[key].toLocaleString("en-GB")
+            ? symbol + q.limits[key].toLocaleString("en-GB")
             : "Excluded",
       ],
     ),
@@ -37,7 +39,10 @@ export default function Shortlist({
         <>
           <p>
             Annual price difference{" "}
-            <strong>£{Math.abs(items[0].annual - items[1].annual)}</strong>
+            <strong>
+              {symbol}
+              {Math.abs(items[0].annual - items[1].annual)}
+            </strong>
           </p>
           <Difference items={items} request={request} />
           <table>
@@ -52,7 +57,7 @@ export default function Shortlist({
             <tbody>
               {rows.map(([key, value]) => (
                 <tr key={key}>
-                  <th scope="row">{key}</th>
+                  <th scope="row">{text(key)}</th>
                   {items.map((q) => (
                     <td key={q.plan}>{value(q)}</td>
                   ))}

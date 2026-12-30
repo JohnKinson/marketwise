@@ -1,8 +1,10 @@
+import { regional } from "../lib/market";
 import { useState } from "react";
 import type { ComparisonRequest, Quote } from "../lib/domain";
 import { gaps } from "../lib/compare";
-const gbp = (value: number) => "£" + value.toLocaleString("en-GB");
+
 export function Summary({ q, r }: { q: Quote; r: ComparisonRequest }) {
+  const { money: gbp, symbol } = regional(r.market === "US");
   const issues = gaps(q, r);
   return (
     <div className={issues.length ? "fit warn" : "fit"}>
@@ -23,9 +25,9 @@ export function Summary({ q, r }: { q: Quote; r: ComparisonRequest }) {
         </ul>
       )}
       <p>
-        For a covered £900 repair, you’d pay {gbp(q.limits.excess)} and the
-        insurer would pay {gbp(900 - q.limits.excess)}, assuming no other limits
-        apply.
+        For a covered {symbol}900 repair, you’d pay {gbp(q.limits.excess)} and
+        the insurer would pay {gbp(900 - q.limits.excess)}, assuming no other
+        limits apply.
       </p>
     </div>
   );
@@ -37,6 +39,7 @@ export function Difference({
   items: Quote[];
   request: ComparisonRequest;
 }) {
+  const { money: gbp, fee } = regional(request.market === "US");
   const [amount, set] = useState(900);
   const [cheap, other] = [...items].sort((a, b) => a.annual - b.annual);
   const cost = (q: Quote) => q.annual + Math.min(q.limits.excess, amount);
@@ -46,7 +49,7 @@ export function Difference({
       <h3>What changes if you claim?</h3>
       <p>
         {cheap.provider.name} costs {gbp(other.annual - cheap.annual)} less a
-        year. Its excess is {gbp(cheap.limits.excess)}, compared with{" "}
+        year. Its {fee} is {gbp(cheap.limits.excess)}, compared with{" "}
         {gbp(other.limits.excess)} for {other.provider.name}.
       </p>
       <label>
@@ -68,7 +71,7 @@ export function Difference({
             total for the year
             <br />
             {gaps(q, request).join(". ") ||
-              "Meets the selected cover and excess targets."}
+              `Meets the selected cover and ${fee} targets.`}
           </p>
         ))}
         <strong>
@@ -82,8 +85,8 @@ export function Difference({
       </div>
       <p>
         We add the premium to your share of one covered repair, capped at the
-        excess. This assumes both policies cover the repair in full after the
-        excess. Exclusions, extras and future renewal prices can change the
+        {fee}. This assumes both policies cover the repair in full after the
+        {fee}. Exclusions, extras and future renewal prices can change the
         outcome.
       </p>
       <button onClick={() => window.print()}>

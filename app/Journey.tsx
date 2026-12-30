@@ -1,3 +1,4 @@
+import { regional, validPlace } from "../lib/market";
 import { Summary, Reminder } from "./PolicyGuide";
 import { library, account, type Saved } from "../lib/saves";
 import Shortlist from "./Shortlist";
@@ -9,8 +10,8 @@ import { compare } from "../lib/compare";
 import type { ComparisonRequest } from "../lib/domain";
 type Field = keyof ComparisonRequest;
 type Question = [Field, string, string[], string?];
-const money = (n: number) => "£" + n.toLocaleString("en-GB");
-const home: Question[] = [
+
+const baseHome: Question[] = [
   ["location", "Example location", ["York", "Cardiff", "Glasgow", "Belfast"]],
   [
     "type",
@@ -68,14 +69,13 @@ const belongings: Question = [
   "Use the cost to replace all belongings as new.",
 ];
 const numeric = ["buildings", "contents", "excess"];
-function format(k: Field, v: string) {
-  return numeric.includes(k) ? money(Number(v)) : v;
-}
 export default function Journey({
   exit,
   initial,
+  us,
 }: {
   initial?: Saved;
+  us: boolean;
   exit: () => void;
 }) {
   const [a, set] = useState<Partial<Record<Field, string>>>(
@@ -86,6 +86,46 @@ export default function Journey({
   const [step, go] = useState(initial ? 3 : 0);
   const [error, fail] = useState(false);
   const heading = useRef<HTMLHeadingElement>(null);
+  const { text, money, fee } = regional(us);
+  const home: Question[] = [...baseHome];
+  if (us)
+    home[0] = [
+      "location",
+      "Example location",
+      ["Boston", "Chicago", "Austin", "Seattle"],
+    ];
+  function format(k: Field, v: string) {
+    return numeric.includes(k)
+      ? money(Number(v))
+      : k === "location"
+        ? v
+        : text(v);
+  }
+  const place = us ? "City or ZIP code" : "Town, city or postcode";
+  const valid = validPlace(a.location || "", us);
+  const locationInput = (
+    <div className="place">
+      <label htmlFor="location">{place}</label>
+      <input
+        id="location"
+        autoComplete="off"
+        maxLength={60}
+        placeholder={us ? "e.g. Denver or 80202" : "e.g. Swansea or SA1 1AA"}
+        value={a.location || ""}
+        aria-invalid={error && !valid}
+        onChange={(e) => set({ ...a, location: e.target.value })}
+      />
+      {error && !valid && (
+        <span role="alert">
+          Enter a {place.toLowerCase()} or choose an example.
+        </span>
+      )}
+      <small>
+        Use an example area only. No street address. Location doesn’t affect
+        sample prices.
+      </small>
+    </div>
+  );
   const renting = a.tenure === "Rented";
   const kind = renting ? "Contents only" : a.cover;
   const fields: Question[] = [];
@@ -110,6 +150,8 @@ export default function Journey({
   const answers = Object.fromEntries(
     groups.flat().map(([key]) => [key, a[key]]),
   );
+  answers.market = us ? "US" : "UK";
+  answers.location = a.location?.trim();
   answers.cover = kind;
   function move(n: number, offset = 0) {
     advance(offset);
@@ -148,8 +190,8 @@ export default function Journey({
           {step || position ? "Back" : "Home"}
         </button>
         <p className="notice">
-          Demo only · Choose fictional answers. Only save examples. No answers
-          go to insurers.
+          {us ? "US · USD" : "UK · GBP"} · Demo only · Choose fictional answers.
+          Only save examples. No answers go to insurers.
         </p>
         {step < 4 && (
           <>
@@ -172,8 +214,8 @@ export default function Journey({
           {
             [
               "About the home",
-              "Choose your cover",
-              "Insurance history & excess",
+              us ? "Choose your coverage" : "Choose your cover",
+              "Insurance history & " + fee,
               "Check your answers",
               "Compare sample policies",
             ][step]
@@ -225,16 +267,30 @@ export default function Journey({
                         claimType: "What was the last claim for?",
                         excess: "What’s the most you’d pay towards a claim?",
                       } as Partial<Record<Field, string>>
-                    )[k] || label}
+                    )[k] || text(label)}
                   </h2>
                   <p>
-                    {hint ||
+                    {(hint && text(hint)) ||
                       (renting && step === 1
                         ? "We’ll compare contents only because you rent."
                         : "Select an example to continue.")}
                   </p>
                   {renting && k === "contents" && (
                     <p>We’ll compare contents only for this rented home.</p>
+                  )}
+                  {k === "location" && (
+                    <form
+                      onSubmit={(e) => {
+                        e.preventDefault();
+                        if (valid) move(0, 1);
+                        else fail(true);
+                      }}
+                    >
+                      {locationInput}
+                      <button className="cta">
+                        Continue <ArrowRight />
+                      </button>
+                    </form>
                   )}
                   <div className="answers">
                     {choices.map((c) => (
@@ -262,7 +318,9 @@ export default function Journey({
             noValidate
             onSubmit={(e) => {
               e.preventDefault();
-              const missing = groups[step].find(([k]) => !a[k]);
+              const missing = groups[step].find(([k]) =>
+                k === "location" ? !valid : !a[k],
+              );
               if (missing) {
                 fail(true);
                 document.getElementById(missing[0])?.focus();
@@ -281,7 +339,7 @@ export default function Journey({
                 className="example"
                 onClick={() => {
                   set({
-                    location: "York",
+                    location: us ? "Boston" : "York",
                     type: "Semi-detached",
                     bedrooms: "3",
                     tenure: "Mortgaged",
@@ -314,16 +372,17 @@ export default function Journey({
                 key={k}
                 aria-describedby={hint ? k + "hint" : undefined}
               >
-                <legend>{label}</legend>
-                {hint && <p id={k + "hint"}>{hint}</p>}
+                <legend>{text(label)}</legend>
+                {k === "location" && locationInput}
+                {hint && <p id={k + "hint"}>{text(hint)}</p>}
                 <div className="picks">
                   {choices.map((c, i) => (
                     <label key={c}>
                       <input
                         type="radio"
-                        required
+                        required={k !== "location"}
                         name={k}
-                        id={i === 0 ? k : undefined}
+                        id={i === 0 && k !== "location" ? k : undefined}
                         value={c}
                         checked={a[k] === c}
                         aria-describedby={
@@ -335,7 +394,7 @@ export default function Journey({
                     </label>
                   ))}
                 </div>
-                {error && !a[k] && (
+                {error && k !== "location" && !a[k] && (
                   <span role="alert" id={k + "error"}>
                     Choose an option for {label.toLowerCase()}.
                   </span>
@@ -356,7 +415,7 @@ export default function Journey({
                 {i === 1 && renting && <p>Contents only (rented)</p>}
                 {group.map(([k, l]) => (
                   <p key={k}>
-                    {l} <strong>{format(k, a[k]!)}</strong>
+                    {text(l)} <strong>{format(k, a[k]!)}</strong>
                   </p>
                 ))}
               </section>
@@ -391,6 +450,7 @@ function Results({
   const [sort, order] = useState<Parameters<typeof compare>[2]>("annual");
   const [match, filter] = useState(false),
     [damage, toggle] = useState(false);
+  const { text, symbol, money, fee } = regional(r.market === "US");
   const quotes = demo.quote(r);
   const [plans, pick] = useState<string[]>([]);
   const [message, notify] = useState("");
@@ -414,10 +474,10 @@ function Results({
       <p>
         <strong>Fictional providers and prices.</strong> These examples cannot
         be purchased. Monthly prices are annual costs divided by 12, rounded to
-        pennies.
+        {r.market === "US" ? "cents" : "pennies"}.
       </p>
       <p>
-        {r.cover} · Excess up to {money(r.excess)} ·{" "}
+        {text(r.cover)} · {text("Excess")} up to {money(r.excess)} ·{" "}
         <button onClick={edit}>Edit answers</button>
       </p>
       <button
@@ -440,7 +500,7 @@ function Results({
             onChange={(e) => order(e.target.value as typeof sort)}
           >
             <option value="annual">Annual price, lowest first</option>
-            <option value="excess">Excess, lowest first</option>
+            <option value="excess">{text("Excess")}, lowest first</option>
             {!!r.buildings && (
               <option value="buildings">Buildings, highest first</option>
             )}
@@ -455,7 +515,7 @@ function Results({
             checked={match}
             onChange={() => filter(!match)}
           />{" "}
-          Meets cover and excess targets
+          Meets cover and {fee} targets
         </label>
         <label>
           <input
@@ -498,13 +558,14 @@ function Results({
             <small>Sample policy · {q.plan}</small>
             <h2>{q.provider.name}</h2>
             <strong>
-              {money(q.annual)} a year · £{q.monthly.toFixed(2)} a month
+              {money(q.annual)} a year · {symbol}
+              {q.monthly.toFixed(2)} a month
             </strong>
             <Summary q={q} r={r} />
             <dl>
               {Object.entries(q.limits).map(([k, v]) => (
                 <div key={k}>
-                  <dt>{k}</dt>
+                  <dt>{text(k)}</dt>
                   <dd>{v ? money(v) : "Excluded"}</dd>
                 </div>
               ))}
@@ -513,9 +574,9 @@ function Results({
             <details>
               <summary>Sample policy document</summary>
               <p>
-                {q.document} Only the cover types listed above apply. Optional
-                extras are excluded from the price. This illustration has no
-                contractual value.
+                {text(q.document)} Only the cover types listed above apply.
+                Optional extras are excluded from the price. This illustration
+                has no contractual value.
               </p>
             </details>
           </article>

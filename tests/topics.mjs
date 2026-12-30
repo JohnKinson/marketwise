@@ -9,17 +9,10 @@ try {
   const url = process.env.TEST_URL || "http://127.0.0.1:4321/";
   await page.goto(url, { waitUntil: "networkidle" });
   const paths = await page
-    .locator(".tiles a,.links a,.learn")
+    .locator('.tiles a,.links a,nav a[href*="guides"]')
     .evaluateAll((links) => links.map((l) => l.href));
-  assert.equal(new Set(paths).size, 15);
-  const expected = [
-    "£1,220.00",
-    "£480.00",
-    "£32.00",
-    "£379.50",
-    "£721.00",
-    "£1,331.44",
-  ];
+  assert.equal(new Set(paths).size, 14);
+  const expected = ["£480.00", "£379.50", "£721.00", "£120.00", "£108.00"];
   for (const [i, path] of paths.entries()) {
     assert.equal((await page.goto(path)).status(), 200);
     await page.evaluate(() => document.fonts.ready);
@@ -29,7 +22,7 @@ try {
       ),
       path,
     );
-    if (i > 0 && i < 7) {
+    if (i > 0 && i < 6) {
       await page.waitForLoadState("networkidle");
       await page.selectOption("select", "0");
       await page
@@ -39,7 +32,7 @@ try {
         .waitFor({ timeout: 3000 });
       await page.selectOption("select", "2");
       await page.locator(".explore summary").click();
-      if (i === 4)
+      if (i === 2)
         await page.screenshot({ path: "/tmp/energy.png", fullPage: true });
     }
     console.log(path);

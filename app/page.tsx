@@ -1,14 +1,14 @@
 "use client";
-import { useState, useRef } from "react";
+import { detect, privacy, preference, regional } from "../lib/market";
+import { useEffect, useState, useRef } from "react";
 import {
   ArrowRight,
   House,
-  Building2,
+  Tv,
   Car,
-  Plane,
+  Smartphone,
   Zap,
   Wifi,
-  Landmark,
   Bookmark,
   ChevronDown,
   Menu,
@@ -22,22 +22,24 @@ import { slug } from "../lib/topics";
 import Journey from "./Journey";
 const products = [
   ["Home insurance", House],
-  ["Landlord insurance", Building2],
+
   ["Car insurance", Car],
-  ["Travel insurance", Plane],
+
   ["Energy", Zap],
   ["Broadband", Wifi],
-  ["Mortgages", Landmark],
+  ["TV", Tv],
+  ["Phones", Smartphone],
 ] as const;
 const notes = {
   "About Marketwise Compare":
-    "Marketwise Compare is a TELOS project helping households understand the trade-offs between price, cover and risk. This early version explores UK home insurance.",
+    "Marketwise Compare is a TELOS project helping households understand the trade-offs between price, cover and risk. This early version explores UK and US home insurance.",
   "How we make money":
     "This demo earns no commission. We may receive referral or transaction fees in future. We intend to disclose commercial arrangements before you choose a policy.",
   "How we compare":
     "We show four fictional policies sorted by annual price. Example premiums use cover amounts and a simple claims adjustment. Other answers illustrate the future journey. Commission and ownership never affect the order. WARDEN is a proposed separate TELOS business and has no products here.",
   Privacy:
-    "Choose fictional examples only. Unsaved answers stay in this tab. Saved examples remain in this browser until deleted. Other pages on the same hosting origin can access browser storage. If account sync is enabled, signed-in saves go to your account. We use no analytics. A hosting service may log normal web requests.",
+    privacy +
+    " Choose fictional examples only. Unsaved answers stay in this tab. Saved examples remain in this browser until deleted. Other pages on the same hosting origin can access browser storage. If account sync is enabled, signed-in saves go to your account. We use no analytics. A hosting service may log normal web requests.",
   "Terms and conditions":
     "This demonstration provides examples for testing only. It offers no insurance, advice or contractual cover.",
   Accessibility:
@@ -66,6 +68,24 @@ export default function Page() {
   const [visible, display] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
   const [topic, choose] = useState<Topic>("About Marketwise Compare");
+  const [market, region] = useState("UK");
+  const pending = useRef<AbortController | null>(null);
+  useEffect(() => {
+    const controller = new AbortController();
+    pending.current = controller;
+    const timer = setTimeout(() => controller.abort(), 3000);
+    detect(controller.signal)
+      .then((m) => {
+        if (!controller.signal.aborted) region(m);
+      })
+      .catch(() => {});
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, []);
+  const us = market === "US";
+  const { text, fee, symbol } = regional(us);
   function close() {
     show(false);
     open("");
@@ -77,6 +97,7 @@ export default function Page() {
     dialog.current?.showModal();
   }
   function launch(item?: Saved) {
+    pending.current?.abort();
     select(item);
     dialog.current?.close();
     close();
@@ -108,7 +129,7 @@ export default function Page() {
             <Brand />
           </button>
           <nav className={mobile ? "open" : ""}>
-            {["Insurance", "Household bills", "Money"].map((n, i) => (
+            {["Insurance", "Household bills"].map((n, i) => (
               <div className="drop" key={n}>
                 <button
                   aria-expanded={menu === n}
@@ -119,7 +140,7 @@ export default function Page() {
                 </button>
                 {menu === n && (
                   <div className="options">
-                    {products.slice([0, 4, 6][i], [4, 6, 7][i]).map(([name]) =>
+                    {products.slice(i ? 2 : 0, i ? 6 : 2).map(([name]) =>
                       name === "Home insurance" ? (
                         <button key={name} onClick={() => launch()}>
                           {name} · Demo
@@ -130,7 +151,7 @@ export default function Page() {
                           key={name}
                           target={active ? "_blank" : undefined}
                         >
-                          {name} guide →
+                          {name} →
                         </Link>
                       ),
                     )}
@@ -166,6 +187,7 @@ export default function Page() {
         {active ? (
           <Journey
             key={selected?.id || "new"}
+            us={selected ? selected.answers.market === "US" : us}
             initial={selected}
             exit={() => {
               start(false);
@@ -177,11 +199,29 @@ export default function Page() {
             <section className="hero">
               <div className="wrap intro">
                 <div className="copy">
-                  <div className="eyebrow">Home insurance</div>
+                  <div className="region">
+                    <div className="eyebrow">
+                      {us ? "Homeowners & renters insurance" : "Home insurance"}
+                    </div>
+                    <select
+                      aria-label="Country"
+                      value={market}
+                      onChange={(e) => {
+                        pending.current?.abort();
+                        region(e.target.value);
+                        try {
+                          localStorage.setItem(preference, e.target.value);
+                        } catch {}
+                      }}
+                    >
+                      <option value="UK">UK · £</option>
+                      <option value="US">US · $</option>
+                    </select>
+                  </div>
                   <h1>
                     Protect your home.
                     <br />
-                    Know your <em>cover.</em>
+                    Know your <em>{us ? "coverage." : "cover."}</em>
                   </h1>
                   <p>
                     See what each policy covers, what it leaves out and how much
@@ -190,8 +230,8 @@ export default function Page() {
                   <button className="cta" onClick={() => launch()}>
                     Compare home insurance <ArrowRight size={21} />
                   </button>
-                  <Link className="learn" href="/guides/">
-                    Read our guides →
+                  <Link className="learn" href="/car-insurance/">
+                    Compare car insurance →
                   </Link>
                   <small>
                     <ShieldCheck size={17} /> Try the demo with fictional quotes
@@ -209,35 +249,42 @@ export default function Page() {
               </div>
             </section>
             <section className="wrap catalogue">
-              <h2>What would you like to explore?</h2>
-              <div className="tiles">
-                {products.map(([name, Icon], i) => {
-                  const label = (
-                    <>
-                      <Icon size={33} strokeWidth={1.6} />
-                      {name}
-                      <small>
-                        {i ? (
-                          "Try example →"
-                        ) : (
+              {["Insurance", "Household bills"].map((group, index) => (
+                <div key={group}>
+                  <h2>{group}</h2>
+                  <div className="tiles">
+                    {products
+                      .slice(index ? 2 : 0, index ? 6 : 2)
+                      .map(([name, Icon]) => {
+                        const i = name !== "Home insurance";
+                        const label = (
                           <>
-                            Try demo <ArrowRight size={15} />
+                            <Icon size={33} strokeWidth={1.6} />
+                            {name}
+                            <small>
+                              {i ? (
+                                "Compare examples →"
+                              ) : (
+                                <>
+                                  Try demo <ArrowRight size={15} />
+                                </>
+                              )}
+                            </small>
                           </>
-                        )}
-                      </small>
-                    </>
-                  );
-                  return i ? (
-                    <Link key={name} href={"/" + slug(name) + "/"}>
-                      {label}
-                    </Link>
-                  ) : (
-                    <button key={name} onClick={() => launch()}>
-                      {label}
-                    </button>
-                  );
-                })}
-              </div>
+                        );
+                        return i ? (
+                          <Link key={name} href={"/" + slug(name) + "/"}>
+                            {label}
+                          </Link>
+                        ) : (
+                          <button key={name} onClick={() => launch()}>
+                            {label}
+                          </button>
+                        );
+                      })}
+                  </div>
+                </div>
+              ))}
             </section>
             <section className="how">
               <div className="wrap">
@@ -254,9 +301,11 @@ export default function Page() {
                       <p>
                         {
                           [
-                            "Choose an example home and decide what you’d like to protect.",
-                            "Check premiums, excesses and exclusions in the results list.",
-                            "See which examples meet your needs. The lowest price may leave gaps in cover.",
+                            "Choose a sample home, a car repair scenario or a household plan.",
+                            text(
+                              "Compare premiums and excesses, or see how usage and fees change your bills.",
+                            ),
+                            "See which examples meet your needs. Check what’s included before comparing prices.",
                           ][i]
                         }
                       </p>
@@ -269,11 +318,13 @@ export default function Page() {
               <div className="wrap">
                 <h2>What would you pay on a claim?</h2>
                 <p>
-                  Change the excess to see how you’d split a covered £900 repair
-                  with your insurer.
+                  Change the {fee} to see how you’d split a covered {symbol}900
+                  repair with your insurer.
                 </p>
-                <Example />
-                <Link href="/guides/#excess">Read the excess guide →</Link>
+                <Example us={us} />
+                {!us && (
+                  <Link href="/guides/#excess">Read the excess guide →</Link>
+                )}
               </div>
             </section>
             <section className="wrap trust">
@@ -294,7 +345,7 @@ export default function Page() {
               ].map(([q, a]) => (
                 <details key={q}>
                   <summary>{q}</summary>
-                  <p>{a}</p>
+                  <p>{text(a)}</p>
                 </details>
               ))}
             </section>
@@ -353,12 +404,14 @@ export default function Page() {
   );
 }
 
-function Example() {
+function Example({ us }: { us: boolean }) {
+  const { symbol, fee } = regional(us);
   const [cost, change] = useState(250);
   return (
     <div className="example">
       <label>
-        Example excess · £{cost}
+        Example {fee} · {symbol}
+        {cost}
         <input
           type="range"
           min="50"
@@ -369,7 +422,9 @@ function Example() {
         />
       </label>
       <output>
-        You pay £{cost} · Insurer pays £{900 - cost}
+        You pay {symbol}
+        {cost} · Insurer pays {symbol}
+        {900 - cost}
       </output>
     </div>
   );

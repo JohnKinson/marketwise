@@ -35,22 +35,21 @@ export default async function Topic(props: Props) {
         <h1>{title}</h1>
         {lesson ? (
           <>
-            <p>{lesson.intro}</p>
             <p className="notice">
               Fictional examples only · No live offers or personal advice
             </p>
             <Explorer lesson={lesson} />
-            <h2>Before you choose</h2>
           </>
         ) : (
           <p className="notice">Prototype · Draft information pending review</p>
         )}
-        {(lesson?.checks || company[title]).map(([question, answer]) => (
-          <div className="note" key={question}>
-            <h3>{question}</h3>
-            <p>{answer}</p>
-          </div>
-        ))}
+        {!lesson &&
+          company[title].map(([question, answer]) => (
+            <div className="note" key={question}>
+              <h3>{question}</h3>
+              <p>{answer}</p>
+            </div>
+          ))}
         {["Contact", "Accessibility"].includes(title) && (
           <p>
             <a

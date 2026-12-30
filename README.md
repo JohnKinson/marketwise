@@ -131,3 +131,19 @@ Do not connect it directly to customer traffic. Partner-specific schema validati
 fee and instalment normalisation, permitted document hosts, consent and audit
 records must follow an agreed integration contract. Never send only the best
 response when a panel member times out. Display incomplete coverage explicitly.
+
+## Markets and examples
+
+The homepage and calculators default to UK. On GitHub Pages, Country.is receives
+the visitor IP to suggest US or UK. Cloudflare uses same-origin /cdn-cgi/trace.
+The browser keeps a manual country choice until local storage is cleared. The
+questionnaire locks the market on entry. Old saves default to UK. Review the
+third-party lookup and privacy disclosures before production.
+
+Location accepts example locality names or UK postcode and US ZIP formats.
+There is no address verification or location rating. Currency values are
+independent fictional examples with the same numbers, without FX conversion
+or state-specific coverage. Home has a questionnaire. Car, electricity,
+broadband, TV and mobile plans use scenario calculators. UK reference guides
+and draft legal material need separate US review. Run node tests/market.mjs
+and node tests/topics.mjs against the static test server.

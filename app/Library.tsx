@@ -47,7 +47,8 @@ export default function Library({ resume }: { resume: (item: Saved) => void }) {
         items.map((item) => (
           <div className="saved" key={item.id}>
             <strong>
-              {item.answers.location} · {item.answers.type}
+              {item.answers.market || "UK"} · {item.answers.location} ·{" "}
+              {item.answers.type}
             </strong>
             <br />
             {item.answers.cover} ·{" "}

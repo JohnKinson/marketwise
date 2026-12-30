@@ -1,14 +1,15 @@
+import { regional } from "../lib/market";
 import type { Quote, ComparisonRequest } from "./domain";
 export function gaps(q: Quote, r: ComparisonRequest) {
   const l = q.limits;
-  const pounds = (n: number) => "£" + n.toLocaleString("en-GB");
+  const { money: pounds, text } = regional(r.market === "US");
   return [
     l.buildings < (r.buildings || 0) &&
       `Buildings cover is ${pounds((r.buildings || 0) - l.buildings)} below your ${pounds(r.buildings || 0)} target`,
     l.contents < (r.contents || 0) &&
       `Contents cover is ${pounds((r.contents || 0) - l.contents)} below your ${pounds(r.contents || 0)} target`,
     l.excess > r.excess &&
-      `Excess is ${pounds(l.excess - r.excess)} above your ${pounds(r.excess)} preference`,
+      `${text("Excess")} is ${pounds(l.excess - r.excess)} above your ${pounds(r.excess)} preference`,
   ].filter(Boolean);
 }
 export function compare(

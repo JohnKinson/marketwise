@@ -1,3 +1,4 @@
+import { privacy } from "./market";
 export function slug(title: string) {
   return title.toLowerCase().replaceAll(" ", "-");
 }
@@ -13,35 +14,6 @@ export type Lesson = {
   checks: string[][];
 };
 export const lessons: Lesson[] = [
-  {
-    title: "Landlord insurance",
-    intro:
-      "If a burst pipe leaves a rental home uninhabitable, repairs may be only part of the cost. See how a loss of rent limit affects the gap.",
-    question: "How long are repairs expected to take?",
-    choices: ["One month", "Three months", "Six months"],
-    names: ["Buildings", "Buildings plus rent"],
-    terms: [
-      "£220 annual premium · No rent cover",
-      "£340 annual premium · Up to £4,000 rent cover",
-    ],
-    unit: "Premium and lost rent",
-    method:
-      "Assume £1,000 rent a month and an accepted claim with no waiting period. Both examples pay for the same repairs. We leave repair excesses out of this calculation.",
-    checks: [
-      [
-        "Would missed rent be covered?",
-        "Loss of rent after insured damage is different from a tenant failing to pay. Check whether rent guarantee cover is separate.",
-      ],
-      [
-        "What happens between tenancies?",
-        "Look for limits on empty days, heating requirements and how frequently someone must inspect the property.",
-      ],
-      [
-        "Who covers furniture?",
-        "List any furnishings you provide. Landlord contents cover generally excludes tenants’ own possessions.",
-      ],
-    ],
-  },
   {
     title: "Car insurance",
     intro:
@@ -59,7 +31,7 @@ export const lessons: Lesson[] = [
     checks: [
       [
         "What makes up the excess?",
-        "Add voluntary and compulsory excesses. Check whether a younger driver or a windscreen claim has different terms.",
+        "Check the policy for separate amounts that may apply to younger drivers or glass damage.",
       ],
       [
         "Do you drive to work?",
@@ -68,35 +40,6 @@ export const lessons: Lesson[] = [
       [
         "Would you get a replacement car?",
         "Check whether a courtesy car depends on using an approved repairer and whether theft or a write-off qualifies.",
-      ],
-    ],
-  },
-  {
-    title: "Travel insurance",
-    intro:
-      "Compare the cost of buying a new policy for every holiday with a year of multi-trip cover.",
-    question: "How many trips are planned in a year?",
-    choices: ["One trip", "Two trips", "Four trips"],
-    names: ["Single trip", "Annual multi-trip"],
-    terms: [
-      "£32 for each trip · 31 days per trip",
-      "£85 for a year · 21 days per trip",
-    ],
-    unit: "Annual premium",
-    method:
-      "Each example holiday lasts seven days in the same covered region. Both examples assume identical activities and no additional premiums.",
-    checks: [
-      [
-        "When does cancellation cover begin?",
-        "Check the start date before you book. A future annual policy may leave a gap between booking and the first day of cover.",
-      ],
-      [
-        "Are all destinations included?",
-        "Check stopovers, cruises and the insurer’s definition of Europe or worldwide cover. Check the maximum length of each trip too.",
-      ],
-      [
-        "What about health and activities?",
-        "Read the insurer’s medical declaration rules and check any sports exclusions. Never enter health information in this demo.",
       ],
     ],
   },
@@ -110,7 +53,7 @@ export const lessons: Lesson[] = [
     terms: ["30p per day · 27p per kWh", "60p per day · 23p per kWh"],
     unit: "Yearly electricity cost",
     method:
-      "We multiply the daily charge by 365 and add the unit price times annual usage. Example rates include VAT and stay fixed for a year. Gas, discounts and exit fees are excluded.",
+      "We multiply the daily charge by 365 and add the unit price times annual usage. Example rates include taxes and stay fixed for a year. Gas, discounts and exit fees are excluded.",
     checks: [
       [
         "Where can I find usage?",
@@ -156,28 +99,57 @@ export const lessons: Lesson[] = [
     ],
   },
   {
-    title: "Mortgages",
+    title: "TV",
     intro:
-      "Explore how the interest rate changes monthly repayments on a fictional £180,000 repayment mortgage.",
-    question: "Example repayment term",
-    choices: ["15 years", "25 years", "35 years"],
-    names: ["4% interest", "5% interest"],
-    terms: ["£180,000 borrowed · No fee", "£180,000 borrowed · No fee"],
-    unit: "Monthly repayment",
+      "Compare a flexible streaming subscription with an annual TV package, including the cost of sports.",
+    question: "How many months would you watch sports?",
+    choices: ["None", "Six months", "All year"],
+    names: ["Flexible streaming", "TV with sports"],
+    terms: [
+      "£10 a month plus £18 per sports month",
+      "£24 a month including sports",
+    ],
+    unit: "12-month cost",
     method:
-      "We use monthly interest and equal payments, assuming a constant rate for the whole term. A longer term reduces the monthly payment but increases total interest. Real rates can change. This does not assess affordability or eligibility.",
+      "Both plans run for 12 months. We add the sports fee only for selected months on the flexible plan. Equipment and internet charges are excluded.",
     checks: [
       [
-        "How do fees affect a deal?",
-        "Compare the product fee, valuation and legal costs over the same period. Adding a fee to the loan can mean paying interest on it.",
+        "Can you watch every game?",
+        "Check channel rights, blackout restrictions and whether you need an extra subscription.",
       ],
       [
-        "What happens after a fixed period?",
-        "Check the follow-on rate and estimate how repayments could change. Look for early repayment charges if you might move.",
+        "Can you cancel?",
+        "Check the minimum term, notice period and when a promotional price ends.",
       ],
       [
-        "Where can I get advice?",
-        "Speak to a suitably authorised mortgage adviser about your circumstances. Your home may be repossessed if you do not keep up repayments.",
+        "What about extra screens?",
+        "Compare simultaneous streams, picture quality and charges for additional rooms.",
+      ],
+    ],
+  },
+  {
+    title: "Phones",
+    intro:
+      "Compare mobile plans for a phone you already own. See when extra data makes a smaller plan more expensive.",
+    question: "How much mobile data do you use each month?",
+    choices: ["5 GB", "15 GB", "30 GB"],
+    names: ["10 GB plan", "Unlimited data"],
+    terms: ["£9 a month plus £1 per extra GB", "£18 a month"],
+    unit: "12-month cost",
+    method:
+      "We assume the same usage each month for a year. The first 10 GB are included in the smaller plan. Neither plan includes a handset or roaming fees.",
+    checks: [
+      [
+        "Where will you use your phone?",
+        "Check indoor coverage at home and work before switching networks.",
+      ],
+      [
+        "Is unlimited data always full speed?",
+        "Look for speed caps, hotspot limits and restrictions during busy periods.",
+      ],
+      [
+        "Can you keep your number?",
+        "Ask about number transfers and any outstanding device payments before cancelling.",
       ],
     ],
   },
@@ -186,7 +158,7 @@ export const company: Record<string, string[][]> = {
   "About Marketwise Compare": [
     [
       "Our purpose",
-      "Marketwise Compare is a TELOS project for UK households. We want you to see the costs you might face after buying a product, from paying a claim excess to absorbing a broadband price rise.",
+      "Marketwise Compare is a TELOS project for UK and US households. We want you to see the costs you might face after buying a product, from paying a claim excess to absorbing a broadband price rise.",
     ],
     [
       "What you can do today",
@@ -226,6 +198,7 @@ export const company: Record<string, string[][]> = {
     ],
   ],
   Privacy: [
+    ["Country selection", privacy],
     [
       "What stays on your device",
       "Use fictional answers only. Unsaved selections stay in the current page. Saving keeps your selected answers, a random reference and a date in browser storage. Shared browser users and other pages on this hosting origin may have access.",

@@ -1,6 +1,7 @@
 export type Customer = { id: string; consents: Consent[] };
 export type Consent = { purpose: string; granted: boolean; recordedAt: string };
 export type Property = {
+  market?: string;
   location: string;
   type: string;
   tenure: string;

@@ -34,7 +34,7 @@ export default function Guides() {
             </Link>
           ))}
         </div>
-        <h2>Home insurance</h2>
+        <h2>UK home insurance</h2>
         <p>
           Three things to check before comparing policies. These examples are
           general information only.
