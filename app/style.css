@@ -1406,3 +1406,34 @@ body:has(.hero) .ask span {
 .place label {
   font-weight: 750;
 }
+.bills label {
+  font-weight: 650;
+  margin-bottom: 14px;
+}
+.bills input:not([type="checkbox"]) {
+  display: block;
+  width: 100%;
+  border: 1px solid #788478;
+  border-radius: 9px;
+  font: inherit;
+  padding: 10px;
+  height: 48px;
+  margin-top: 6px;
+}
+.bills small {
+  font-size: 14px;
+  display: block;
+}
+.bills .billTotal {
+  background: #eaf3e7;
+  color: var(--pine);
+  padding: 12px;
+  border-radius: 9px;
+  font-weight: 700;
+}
+.bills h3 {
+  margin: 12px 0;
+}
+.bills a {
+  text-decoration: underline;
+}

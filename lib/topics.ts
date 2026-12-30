@@ -185,6 +185,10 @@ export const company: Record<string, string[][]> = {
   ],
   "How we compare": [
     [
+      "UK household bills",
+      "Energy estimates use Octopus Energy data for two tariffs. Ofcom lists the selected broadband and mobile social tariffs. Streaming prices come from Apple UK. We list a limited selection without paid ranking. Check the date and eligibility on each page.",
+    ],
+    [
       "What shapes the price",
       "Four fictional home policies start at £155, £212, £291 and £198 a year. We add £1 per £5,000 of requested buildings cover and £1 per £1,000 of contents, rounding the sum to whole pounds. Any past claim adds £35. Other property questions illustrate the process.",
     ],
@@ -198,6 +202,10 @@ export const company: Record<string, string[][]> = {
     ],
   ],
   Privacy: [
+    [
+      "Bill calculators",
+      "Usage and prices stay in the page. Refreshing rates connects your browser to Octopus Energy, which can see your IP address. The request does not include your region or usage.",
+    ],
     ["Country selection", privacy],
     [
       "What stays on your device",
@@ -215,7 +223,7 @@ export const company: Record<string, string[][]> = {
   "Terms and conditions": [
     [
       "Using this demo",
-      "Use the example scenarios to explore comparisons. All prices and product descriptions are fictional. No contract, insurance cover or application results from using these tools.",
+      "Use the example scenarios to explore comparisons. Insurance and example scenarios are fictional. UK bill calculators also use selected public prices. These may change and eligibility varies. Verify terms with the provider. No contract, insurance cover or application results from using these tools.",
     ],
     [
       "Limitations",

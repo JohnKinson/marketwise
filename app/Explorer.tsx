@@ -1,4 +1,5 @@
 "use client";
+import Bills from "./Bills";
 import { detect, regional } from "../lib/market";
 import { useEffect, useState } from "react";
 import type { Lesson } from "../lib/topics";
@@ -41,41 +42,66 @@ export default function Explorer({ lesson: l }: { lesson: Lesson }) {
     currency: us ? "USD" : "GBP",
   });
   const [i, pick] = useState(1);
+  const [examples, toggle] = useState(false);
+  const bills = !us && l.title !== "Car insurance";
   const values = costs(l.title, i);
   return (
     <>
-      <p>{text(l.intro)}</p>
-      <section className="explore">
-        <label>
-          {l.question}
-          <select value={i} onChange={(e) => pick(+e.target.value)}>
-            {l.choices.map((c, index) => (
-              <option key={text(c)} value={index}>
-                {text(c)}
-              </option>
-            ))}
-          </select>
-        </label>
-        <div aria-live="polite">
-          <p>{l.unit}</p>
-          {values.map((n, j) => (
-            <div className="cost" key={j}>
-              <strong>{text(l.names[j])}</strong>
-              <b>{pounds.format(n)}</b>
-              <small>{text(l.terms[j])}</small>
-              <div style={{ width: (n / Math.max(...values)) * 100 + "%" }} />
-            </div>
-          ))}
-          <p>
-            Difference{" "}
-            <strong>{pounds.format(Math.abs(values[0] - values[1]))}</strong>
-          </p>
+      {bills && (
+        <div className="switcher">
+          <button aria-pressed={!examples} onClick={() => toggle(false)}>
+            Compare bills
+          </button>
+          <button aria-pressed={examples} onClick={() => toggle(true)}>
+            Try example
+          </button>
         </div>
-        <details>
-          <summary>How we calculated this</summary>
-          <p>{text(l.method)}</p>
-        </details>
-      </section>
+      )}
+      {bills && !examples ? (
+        <Bills title={l.title} />
+      ) : (
+        <>
+          <p className="notice">
+            Fictional examples only · No live offers or personal advice
+          </p>
+          <p>{text(l.intro)}</p>
+          <section className="explore">
+            <label>
+              {l.question}
+              <select value={i} onChange={(e) => pick(+e.target.value)}>
+                {l.choices.map((c, index) => (
+                  <option key={text(c)} value={index}>
+                    {text(c)}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <div aria-live="polite">
+              <p>{l.unit}</p>
+              {values.map((n, j) => (
+                <div className="cost" key={j}>
+                  <strong>{text(l.names[j])}</strong>
+                  <b>{pounds.format(n)}</b>
+                  <small>{text(l.terms[j])}</small>
+                  <div
+                    style={{ width: (n / Math.max(...values)) * 100 + "%" }}
+                  />
+                </div>
+              ))}
+              <p>
+                Difference{" "}
+                <strong>
+                  {pounds.format(Math.abs(values[0] - values[1]))}
+                </strong>
+              </p>
+            </div>
+            <details>
+              <summary>How we calculated this</summary>
+              <p>{text(l.method)}</p>
+            </details>
+          </section>
+        </>
+      )}
       <h2>Before you choose</h2>
       {l.checks.map(([q, a]) => (
         <div className="note" key={q}>

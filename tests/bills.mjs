@@ -1,0 +1,64 @@
+import { chromium } from "playwright";
+import assert from "node:assert/strict";
+const b = await chromium.launch({
+  executablePath: process.env.CHROME || "/usr/bin/chromium",
+  args: ["--no-sandbox"],
+});
+try {
+  const p = await b.newPage({ viewport: { width: 375, height: 830 } });
+  p.setDefaultTimeout(15000);
+  await p.addInitScript(() => localStorage.setItem("marketwise:country", "UK"));
+  const url = process.env.TEST_URL || "http://127.0.0.1:4321/";
+  for (const name of ["energy", "broadband", "tv", "phones"]) {
+    await p.goto(url + name + "/", { waitUntil: "networkidle" });
+    if (name === "energy") {
+      await p.locator("select").selectOption("C");
+      await p.getByText("Use example usage").click();
+      const first = p.locator(".billTotal").first();
+      assert.match(await first.innerText(), /869.14/);
+      await p.getByLabel("Include gas").check();
+      assert.match(await first.innerText(), /1,912.69/);
+      await p.getByLabel(/Current annual/).fill("2000");
+      assert.match(await first.innerText(), /87.31 less/);
+      if (process.env.LIVE) {
+        await p.getByText("Refresh Octopus rates").click();
+        await p.waitForFunction(
+          () => !document.querySelector(".bills .cta").disabled,
+        );
+        assert.match(
+          await p.getByRole("status").innerText(),
+          /Rates retrieved/,
+        );
+      }
+      await p.route("https://api.octopus.energy/**", (r) => r.abort());
+      await p.getByText("Refresh Octopus rates").click();
+      await p.getByText(/Refresh unavailable/).waitFor();
+      assert.equal(await p.locator(".billTotal").count(), 2);
+    } else {
+      await p.getByLabel(/Current monthly/).fill("40");
+      await p.getByLabel(/New monthly/).fill("20");
+      await p.locator("select").selectOption("6");
+      await p.getByLabel(/afterwards/).fill("30");
+      await p.getByLabel(/switching fees/).fill("25");
+      assert.match(
+        await p.getByRole("status").innerText(),
+        /£325.00.*£155.00 less/,
+      );
+      await p.getByLabel(/New monthly/).fill("-4");
+      await p.locator(".bills").getByRole("alert").waitFor();
+      assert.equal(await p.getByRole("status").innerText(), "");
+      await p.getByLabel(/New monthly/).fill("20");
+    }
+    assert(
+      await p.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    );
+    await p.screenshot({ path: "/tmp/bill-" + name + ".png", fullPage: true });
+    await p.getByText("Try example", { exact: true }).click();
+    await p.waitForSelector(".cost");
+    console.log(name, "passed");
+  }
+} finally {
+  await b.close();
+}

@@ -147,3 +147,16 @@ or state-specific coverage. Home has a questionnaire. Car, electricity,
 broadband, TV and mobile plans use scenario calculators. UK reference guides
 and draft legal material need separate US review. Run node tests/market.mjs
 and node tests/topics.mjs against the static test server.
+
+## UK household bills
+
+The UK bill pages default to calculators. The US pages and Try example use synthetic scenarios.
+Run node tests/bills.mjs against the static server. LIVE=1 also checks Octopus over HTTPS.
+
+The 30 December 2026 snapshot in lib/octopus.json uses the public Octopus Energy products endpoint
+for VAR-22-11-01 and OE-FIX-12M-26-12-16. Only GB single-register rates are supported.
+Refresh fetches the current product list and two tariff details without user inputs, in memory only.
+It retains the last dated data on failure. Recheck provider publication terms, rates, region mapping,
+payment eligibility and exit fees before commercial launch. Plans in lib/bills.ts come from the
+linked Ofcom social tariff page and Apple UK. These require manual price and date updates.
+The calculator supports one price change over 12 months and no account or switching API.

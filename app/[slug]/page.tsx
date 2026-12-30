@@ -30,14 +30,15 @@ export default async function Topic(props: Props) {
           <Link href="/guides/">All guides</Link>
         </div>
         <p className="eyebrow">
-          {lesson ? "Interactive guide" : "Marketwise Compare · TELOS"}
+          {lesson
+            ? title === "Car insurance"
+              ? "Interactive guide"
+              : "Household bills"
+            : "Marketwise Compare · TELOS"}
         </p>
         <h1>{title}</h1>
         {lesson ? (
           <>
-            <p className="notice">
-              Fictional examples only · No live offers or personal advice
-            </p>
             <Explorer lesson={lesson} />
           </>
         ) : (

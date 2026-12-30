@@ -271,10 +271,10 @@ export default function Page() {
                         {
                           [
                             us ? "Deductibles & repairs" : "Excess & repairs",
-                            "Electricity costs",
-                            "Speed & setup fees",
-                            "Sports packages",
-                            "Mobile data plans",
+                            us ? "Electricity costs" : "Electricity & gas",
+                            us ? "Speed & setup fees" : "Compare broadband",
+                            us ? "Sports packages" : "Streaming costs",
+                            us ? "Mobile data plans" : "Mobile bills",
                           ][index]
                         }
                       </small>
@@ -330,7 +330,7 @@ export default function Page() {
               {[
                 [
                   "Can I buy one of the policies?",
-                  "No. Every provider and price is fictional. You can explore trade-offs without entering any personal details.",
+                  "No. The insurance policies are fictional. UK household bill tools use selected published prices. You can explore trade-offs without entering any personal details.",
                 ],
                 [
                   "How do I compare two policies?",

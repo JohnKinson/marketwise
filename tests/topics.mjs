@@ -24,6 +24,8 @@ try {
     );
     if (i > 0 && i < 6) {
       await page.waitForLoadState("networkidle");
+      if (i > 1)
+        await page.getByRole("button", { name: "Try example" }).click();
       await page.selectOption("select", "0");
       await page
         .locator(".cost b")

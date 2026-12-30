@@ -50,6 +50,7 @@ for (const [i, [name, width, market, path, x, y]] of trials.entries()) {
     await fits();
     if (path) {
       await p.locator('.tiles a[href$="/' + path + '/"]').click();
+      if (path !== "car-insurance") await click("Try example");
       await p.waitForSelector(".cost");
       await p.waitForLoadState("networkidle");
       await p.locator("select").selectOption("2");
