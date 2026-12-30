@@ -183,10 +183,10 @@ export const lessons: Lesson[] = [
   },
 ];
 export const company: Record<string, string[][]> = {
-  "About Marketwise": [
+  "About Marketwise Compare": [
     [
       "Our purpose",
-      "Marketwise is a TELOS project for UK households. We want you to see the costs you might face after buying a product, from paying a claim excess to absorbing a broadband price rise.",
+      "Marketwise Compare is a TELOS project for UK households. We want you to see the costs you might face after buying a product, from paying a claim excess to absorbing a broadband price rise.",
     ],
     [
       "What you can do today",
@@ -278,13 +278,13 @@ export const company: Record<string, string[][]> = {
     ],
     [
       "Existing policies",
-      "For a claim, cancellation or change to a real policy, contact the provider listed on your documents. Marketwise cannot access or change a policy.",
+      "For a claim, cancellation or change to a real policy, contact the provider listed on your documents. Marketwise Compare cannot access or change a policy.",
     ],
   ],
   "Regulatory information": [
     [
       "Current status",
-      "Marketwise is a demonstration. It does not arrange insurance, introduce customers to lenders or provide personal recommendations. No regulatory authorisation is claimed.",
+      "Marketwise Compare is a demonstration. It does not arrange insurance, introduce customers to lenders or provide personal recommendations. No regulatory authorisation is claimed.",
     ],
     [
       "Before dealing with a firm",

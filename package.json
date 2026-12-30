@@ -7,7 +7,7 @@
     "lint": "eslint app lib",
     "check": "tsc --noEmit",
     "test": "node tests/journey.mjs",
-    "build:pages": "NEXT_PUBLIC_BASE_PATH=/marketwise SITE_URL=https://johnkinson.github.io npm run build",
+    "build:pages": "NEXT_PUBLIC_BASE_PATH=/marketwisecompare SITE_URL=https://johnkinson.github.io npm run build",
     "build:compare": "NEXT_PUBLIC_BASE_PATH=/marketwisecompare SITE_URL=https://johnkinson.github.io npm run build",
     "build:cloudflare": "NEXT_PUBLIC_CLOUDFLARE_ACCOUNTS=true NEXT_PUBLIC_WORKERS_AI=true npm run build"
   },

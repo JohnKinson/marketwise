@@ -38,7 +38,7 @@ try {
         .getByText(expected[i - 1], { exact: true })
         .waitFor({ timeout: 3000 });
       await page.selectOption("select", "2");
-      await page.locator("summary").click();
+      await page.locator(".explore summary").click();
       if (i === 4)
         await page.screenshot({ path: "/tmp/energy.png", fullPage: true });
     }

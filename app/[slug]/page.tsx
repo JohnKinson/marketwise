@@ -14,7 +14,7 @@ async function titleFor({ params }: Props) {
 export async function generateMetadata(props: Props) {
   const title = await titleFor(props);
   return {
-    title: title + " | Marketwise",
+    title: title + " | Marketwise Compare",
     description:
       lessons.find((l) => l.title === title)?.intro || company[title][0][1],
   };
@@ -26,11 +26,11 @@ export default async function Topic(props: Props) {
     <main className="journey reading">
       <div className="wrap">
         <div className="booknav">
-          <Link href="/">← Marketwise home</Link>
+          <Link href="/">← Marketwise Compare home</Link>
           <Link href="/guides/">All guides</Link>
         </div>
         <p className="eyebrow">
-          {lesson ? "Interactive guide" : "Marketwise · TELOS"}
+          {lesson ? "Interactive guide" : "Marketwise Compare · TELOS"}
         </p>
         <h1>{title}</h1>
         {lesson ? (

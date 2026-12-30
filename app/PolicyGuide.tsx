@@ -98,7 +98,7 @@ export function Reminder() {
     const file = [
       "BEGIN:VCALENDAR",
       "VERSION:2.0",
-      "PRODID:-//Marketwise//Review//EN",
+      "PRODID:-//Marketwise Compare//Review//EN",
       "BEGIN:VEVENT",
       "UID:" + crypto.randomUUID() + "@marketwisecompare",
       "DTSTAMP:" +

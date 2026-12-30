@@ -19,12 +19,11 @@ reset and viewport overflow at 375, 820 and 1440 pixels. Screenshots go to /tmp.
 
 ## Brand and interface
 
-The referenced original logo was unavailable. All artwork is provisional.
+Marketwise Compare uses generated adaptations of the supplied visual reference. The original attachment was unavailable as a file.
 Keep any later original immutable and separate from exports. public/brand contains
 the generated owl PNG, its optimised WebP, raster logos and wordmarks named by
 intended background, 1200 × 630 social artwork, a separately drawn vector owl
-favicon and PNG icons. Run `node tests/brand.mjs` with the static server running
-to regenerate the browser-rendered logos, wordmarks and social image. Rebuild after.
+favicon and PNG icons. Run `node tests/brand.mjs` to regenerate the responsive logo copies, wordmarks and social image. Rebuild after.
 Local DM Sans and Lora files come from Fontsource. app/style.css defines palette,
 spacing, radius, elevation, type, focus, invalid and hover states. The Brand component
 and catalogue data in app/page.tsx share these styles with app/Journey.tsx.
@@ -66,7 +65,7 @@ purchase and all other product lines are unavailable.
 
 ## GitHub Pages
 
-Run `npm run build:pages` for the /marketwise project path. Publish only
+Run `npm run build:pages` for the /marketwisecompare project path. Publish only
 the resulting out directory, including .nojekyll, at the root of gh-pages.
 Select gh-pages and / (root) in Settings → Pages. The source stays on main.
 This public demo asks crawlers to skip indexing. It has no access control.
@@ -112,9 +111,7 @@ explanations retain the original meaning before enabling for testers.
 
 ## Marketwise Compare release checks
 
-The wordmark remains Marketwise. The planned project slug is marketwisecompare.
-Use npm run build:compare after the GitHub repository rename. The interim
-build:pages script still targets the existing /marketwise/ site. Never publish
+The wordmark is Marketwise Compare. Both build:compare and build:pages target /marketwisecompare/. Never publish
 the repository root or a subpath build to a root domain. Include .nojekyll.
 Use npm run build:cloudflare for an internal root-domain test with Access and AI.
 Run npm ci in backend first and use the pinned Wrangler there. Configure D1,

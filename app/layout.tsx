@@ -6,9 +6,9 @@ import "./style.css";
 const base = process.env.NEXT_PUBLIC_BASE_PATH || "";
 export const metadata = {
   robots: { index: false, follow: false },
-  title: "Marketwise. | Compare home insurance",
+  title: "Marketwise Compare | Compare home insurance",
   description:
-    "Explore how price, excess and cover differ across fictional UK home insurance policies. A Marketwise demonstration.",
+    "Explore how price, excess and cover differ across fictional UK home insurance policies. A Marketwise Compare demonstration.",
   icons: { icon: base + "/brand/icon.svg", apple: base + "/brand/apple.png" },
   openGraph: process.env.SITE_URL
     ? {
@@ -23,7 +23,11 @@ export default function Layout({ children }: { children: React.ReactNode }) {
     <html lang="en-GB">
       <body
         style={
-          { "--owl": `url(${base}/brand/owl.webp)` } as React.CSSProperties
+          {
+            "--brand-light": `url(${base}/brand/logo.webp)`,
+            "--brand-dark": `url(${base}/brand/logo-dark.png)`,
+            "--owl": `url(${base}/brand/owl.webp)`,
+          } as React.CSSProperties
         }
       >
         {children}

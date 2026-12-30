@@ -1,6 +1,6 @@
 import { lessons, slug } from "../../lib/topics";
 import Link from "next/link";
-export const metadata = { title: "Comparison guides | Marketwise" };
+export const metadata = { title: "Comparison guides | Marketwise Compare" };
 const guides = [
   [
     "buildings",
@@ -25,7 +25,7 @@ export default function Guides() {
   return (
     <main className="journey">
       <div className="wrap">
-        <Link href="/">← Marketwise home</Link>
+        <Link href="/">← Marketwise Compare home</Link>
         <h1>Comparison guides</h1>
         <div className="directory">
           {lessons.map((l) => (
@@ -66,7 +66,7 @@ export default function Guides() {
           </section>
         ))}
         <Link className="cta" href="/">
-          Back to Marketwise
+          Back to Marketwise Compare
         </Link>
       </div>
     </main>

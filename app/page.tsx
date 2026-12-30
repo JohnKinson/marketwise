@@ -30,8 +30,8 @@ const products = [
   ["Mortgages", Landmark],
 ] as const;
 const notes = {
-  "About Marketwise":
-    "Marketwise is a TELOS project helping households understand the trade-offs between price, cover and risk. This early version explores UK home insurance.",
+  "About Marketwise Compare":
+    "Marketwise Compare is a TELOS project helping households understand the trade-offs between price, cover and risk. This early version explores UK home insurance.",
   "How we make money":
     "This demo earns no commission. We may receive referral or transaction fees in future. We intend to disclose commercial arrangements before you choose a policy.",
   "How we compare":
@@ -51,10 +51,11 @@ const notes = {
 type Topic = keyof typeof notes;
 function Brand() {
   return (
-    <span className="brand">
-      marketwise<b>.</b>
-      <small>It pays to be wise.</small>
-    </span>
+    <span
+      className="lockup"
+      role="img"
+      aria-label="Marketwise Compare. It pays to be wise."
+    />
   );
 }
 export default function Page() {
@@ -64,7 +65,7 @@ export default function Page() {
   const [selected, select] = useState<Saved>();
   const [visible, display] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
-  const [topic, choose] = useState<Topic>("About Marketwise");
+  const [topic, choose] = useState<Topic>("About Marketwise Compare");
   function close() {
     show(false);
     open("");
@@ -102,7 +103,7 @@ export default function Page() {
               start(false);
               window.scrollTo(0, 0);
             }}
-            aria-label="Marketwise home"
+            aria-label="Marketwise Compare home"
           >
             <Brand />
           </button>
@@ -141,7 +142,7 @@ export default function Page() {
               Guides
             </Link>
             <Link
-              href="/about-marketwise/"
+              href="/about-marketwise-compare/"
               target={active ? "_blank" : undefined}
             >
               About us
@@ -199,7 +200,7 @@ export default function Page() {
                 <div
                   className="art"
                   role="img"
-                  aria-label="A curious tawny owl perched on an oak branch"
+                  aria-label="A curious tawny owl with golden eyes and a curious head tilt"
                 >
                   <i />
                   <i />
@@ -326,8 +327,8 @@ export default function Page() {
               ))}
             </div>
             <small>
-              Marketwise by TELOS · Prototype · All legal information is draft
-              and unapproved.
+              Marketwise Compare by TELOS · Prototype · All legal information is
+              draft and unapproved.
             </small>
           </div>
         </footer>

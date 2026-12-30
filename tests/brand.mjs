@@ -1,53 +1,56 @@
-import { chromium } from "playwright";
-const browser = await chromium.launch({
-  executablePath: process.env.CHROME || "/usr/bin/chromium",
-  args: ["--no-sandbox"],
-});
-const page = await browser.newPage({ viewport: { width: 1200, height: 630 } });
-await page.route("**/*.js", (route) => route.abort());
-await page.goto("http://127.0.0.1:4321", { waitUntil: "networkidle" });
-for (const name of [
-  "social",
-  "logo-light",
-  "logo-dark",
-  "wordmark-light",
-  "wordmark-dark",
-]) {
-  const dark = name.endsWith("dark"),
-    social = name === "social",
-    logo = name.startsWith("logo");
-  await page.evaluate(
-    ({ dark, social, logo }) => {
-      document.body.innerHTML =
-        '<div id="asset" style="display:inline-flex;gap:30px;align-items:center;justify-content:center;padding:20px;background:' +
-        (social ? "#fbf7ed" : "transparent") +
-        ";color:" +
-        (dark ? "white" : "#153c20") +
-        ";" +
-        (social ? "width:1200px;height:630px;" : "") +
-        '">' +
-        (social || logo
-          ? '<img style="order:' +
-            (social ? 1 : 0) +
-            '" width="' +
-            (social ? 520 : 230) +
-            '" src="/brand/owl.webp">'
-          : "") +
-        '<span class="brand" style="font-size:100px;letter-spacing:-5px">marketwise<b>.</b>' +
-        (social || logo
-          ? '<small style="font-size:32px">It pays to be wise.</small>'
-          : "") +
-        "</span></div>";
-      document.body.style.background = "transparent";
-    },
-    { dark, social, logo },
-  );
-  await page.evaluate(() => document.fonts.ready);
-  await page
-    .locator("#asset")
-    .screenshot({
-      path: "public/brand/" + name + ".png",
-      omitBackground: true,
-    });
+// Export responsive copies from the transparent reference-based lockup.
+import sharp from "sharp";
+const path = "public/brand/";
+const source = path + "logo-light.png";
+const { width, height } = await sharp(source).metadata();
+await sharp(source)
+  .resize(800)
+  .webp({ quality: 94 })
+  .toFile(path + "logo.webp");
+await sharp(source)
+  .resize(1120)
+  .extend({ top: 91, bottom: 91, left: 40, right: 40, background: "#fffaf1" })
+  .flatten({ background: "#fffaf1" })
+  .png()
+  .toFile(path + "social.png");
+const left = Math.floor(width * 0.31);
+await sharp(source)
+  .extract({
+    left,
+    top: 0,
+    width: width - left,
+    height: Math.floor(height * 0.72),
+  })
+  .png()
+  .toFile(path + "wordmark-light.png");
+for (const item of ["logo", "wordmark"]) {
+  const light = path + item + "-light.png";
+  const image = sharp(light);
+  const { width, height } = await image.metadata();
+  const mask = await image
+    .extractChannel("alpha")
+    .toColourspace("b-w")
+    .png()
+    .toBuffer();
+  const inverse = await sharp({
+    create: { width, height, channels: 3, background: "#fffaf1" },
+  })
+    .joinChannel(mask)
+    .png()
+    .toBuffer();
+  if (item === "wordmark")
+    await sharp(inverse).toFile(path + item + "-dark.png");
+  else {
+    const lettering = await sharp(inverse)
+      .extract({ left, top: 0, width: width - left, height })
+      .png()
+      .toBuffer();
+    await sharp(light)
+      .composite([{ input: lettering, top: 0, left }])
+      .toFile(path + "logo-dark.png");
+  }
 }
-await browser.close();
+await sharp(path + "owl.png")
+  .resize({ height: 1100 })
+  .webp({ quality: 91 })
+  .toFile(path + "owl.webp");
