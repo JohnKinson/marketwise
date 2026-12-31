@@ -1,4 +1,4 @@
-:HL["/marketwisecompare/_next/static/css/e29a5a847fc7a7a0.css","style"]
+:HL["/marketwisecompare/_next/static/css/b85360565fafce4c.css","style"]
 2:[["children",{"s":"__PAGE__","h":160}]]
 1:[["children",{"s":{"n":"slug","t":"d","k":"about-marketwise-compare","s":["_not-found","_global-error","guides"]},"h":131168,"c":"$Q2"}]]
-0:{"b":"MP8_rf2KtR7ChGqeK0HUs","t":{"t":{"s":"","h":262224,"c":"$Q1"}}}
+0:{"b":"Qi4vcuzf2FGgQbJQxxXtI","t":{"t":{"s":"","h":262224,"c":"$Q1"}}}
