@@ -1,3 +1,5 @@
+import good from "./good-energy.json";
+import type { Tariff } from "./energy";
 import snapshot from "./octopus.json";
 export const regions = {
   A: "Eastern",
@@ -156,3 +158,56 @@ export const plans: Record<string, Plan[]> = {
     ],
   ],
 };
+
+export const goodSource =
+  "https://www.goodenergy.co.uk/wp-content/uploads/2026/12/FIX_18M_JAN27_TIL.pdf";
+export function regionalTariffs(
+  region: Region,
+  data: typeof rates,
+  custom: boolean,
+  entered: string[],
+  dual: boolean,
+) {
+  const [e, es, g, gs] = good[region];
+  const offers = data.map((d): Tariff => ({
+    kind: d.code.startsWith("VAR") ? "variable" : "fixed",
+    name: d.name,
+    short: d.code.startsWith("VAR") ? "Flexible Octopus" : "Octopus 12M Fixed",
+    code: d.code,
+    source: api + d.code + "/",
+    date: d.date,
+    terms: d.code.startsWith("VAR") ? "Variable rate" : "Monthly Direct Debit",
+    electric: d.electricity[region],
+    gas: d.gas[region],
+  }));
+  offers.push({
+    code: "good",
+    kind: "fixed",
+    name: "Good Energy 18m Fix Jan27",
+    short: "Good Energy 18M Fixed",
+    date: "2026-12-22",
+    source: goodSource,
+    terms:
+      "Direct Debit. Smart meter required within six months. Electricity exit fee is £71.43 before 1 April 2027, £75 thereafter.",
+    electric: [e, es],
+    gas: [g, gs, 7500],
+  });
+  const ready =
+    entered.length >= (dual ? 4 : 2) &&
+    entered
+      .slice(0, dual ? 4 : 2)
+      .every((v) => /^\d{1,4}(\.\d{1,5})?$/.test(v));
+  if (custom && ready)
+    offers.push({
+      code: "custom",
+      kind: "custom",
+      name: "Your other tariff",
+      short: "Your other tariff",
+      date: "",
+      source: "",
+      terms: "Rates you entered. Check your own exit fees.",
+      electric: entered.slice(0, 2).map(Number),
+      gas: entered.slice(2).map(Number),
+    });
+  return { tariffs: offers, ready };
+}

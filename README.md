@@ -167,3 +167,17 @@ a midpoint with illustrative ±40% scenarios. These are not occupancy statistics
 lib/good-energy.json contains electricity unit/day and gas unit/day charges in pence for
 the 14 regions, effective 22 December 2026. Update manually from the linked supplier PDF.
 Only the Octopus rows refresh. Annual costs exclude exit fees. Users can add one tariff.
+
+### GB energy engine
+
+`lib/bills.ts` converts regional supplier data and optional manual prices to the
+`Tariff` model in `lib/energy.ts`. For each fuel, supply VAT-inclusive prices
+in pence per kWh and pence per day followed by an optional exit fee in pence.
+Unknown fees never count as zero. The engine treats omitted gas as electricity
+only and zero gas usage as a connected gas supply with a standing charge.
+It rounds a 365-day total to the nearest penny after combining fuels, then
+orders by annual cost with tariff code breaking ties. There is no commission input.
+Run `node tests/energy.mjs` with Node 24 and `node tests/bills.mjs` against the
+built site. Future partner integrations should check address eligibility and
+effective dates server-side before passing comparable flat-rate offers to the
+engine. Keep API credentials on Cloudflare. No switching or address lookup is enabled.

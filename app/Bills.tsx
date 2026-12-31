@@ -1,7 +1,8 @@
-import good from "../lib/good-energy.json";
+import { compareEnergy, type TariffFilter } from "../lib/energy";
 import { useState } from "react";
 import {
-  api,
+  goodSource,
+  regionalTariffs,
   ofcom,
   plans,
   rates,
@@ -73,8 +74,6 @@ function Energy() {
   const gas = exact ? fuel : String(sizes[size][2]);
   const [custom, add] = useState(false);
   const [entered, edit] = useState(["", "", "", ""]);
-  const goodSource =
-    "https://www.goodenergy.co.uk/wp-content/uploads/2026/12/FIX_18M_JAN27_TIL.pdf";
   const [annual, baseline] = useState("");
   const old = amount(annual);
   const [dual, both] = useState(false);
@@ -82,48 +81,21 @@ function Energy() {
   const [status, report] = useState("Published snapshot");
   const valid =
     region && /^\d{1,6}$/.test(electric) && (!dual || /^\d{1,6}$/.test(gas));
-  const [e, es, g, gs] = good[region];
-  const offers = data.map((d) => ({
-    name: d.name,
-    short: d.code.startsWith("VAR") ? "Flexible Octopus" : "Octopus 12M Fixed",
-    code: d.code,
-    source: api + d.code + "/",
-    date: d.date,
-    terms: d.code.startsWith("VAR") ? "Variable rate" : "Monthly Direct Debit",
-    electric: d.electricity[region],
-    gas: d.gas[region],
-  }));
-  offers.push({
-    code: "good",
-    name: "Good Energy 18m Fix Jan27",
-    short: "Good Energy 18M Fixed",
-    date: "2026-12-22",
-    source: goodSource,
-    terms:
-      "Direct Debit. Smart meter required within six months. Electricity exit fee is £71.43 before 1 April 2027, £75 thereafter.",
-    electric: [e, es],
-    gas: [g, gs, 7500],
-  });
-  const ready = entered
-    .slice(0, dual ? 4 : 2)
-    .every((v) => /^\d{1,4}(\.\d{1,5})?$/.test(v));
-  if (custom && ready)
-    offers.push({
-      code: "custom",
-      name: "Your other tariff",
-      short: "Your other tariff",
-      date: "",
-      source: "",
-      terms: "Rates you entered. Check your own exit fees.",
-      electric: entered.slice(0, 2).map(Number),
-      gas: entered.slice(2).map(Number),
-    });
-  function estimate(d: (typeof offers)[number]) {
-    const cost = ([unit, standing]: number[], kwh: string) =>
-      unit * Number(kwh) + standing * 365;
-    return (cost(d.electric, electric) + (dual ? cost(d.gas, gas) : 0)) / 100;
-  }
-  if (valid) offers.sort((a, b) => estimate(a) - estimate(b));
+  const [filter, show] = useState<TariffFilter>("all");
+  const { tariffs, ready } = regionalTariffs(
+    region,
+    data,
+    custom,
+    entered,
+    dual,
+  );
+  const offers = compareEnergy(
+    tariffs,
+    valid
+      ? { electricity: Number(electric), gas: dual ? Number(gas) : undefined }
+      : null,
+    filter,
+  );
   async function load() {
     report("Checking…");
     try {
@@ -138,6 +110,17 @@ function Energy() {
       <p>
         Compare single-rate electricity and optional gas. No kWh figures needed.
       </p>
+      <div className="tariffFilters" role="group" aria-label="Filter tariffs">
+        {(["all", "fixed", "variable", "free"] as const).map((key, i) => (
+          <button
+            key={key}
+            aria-pressed={filter === key}
+            onClick={() => show(key)}
+          >
+            {["All tariffs", "Fixed", "Variable", "No exit fee"][i]}
+          </button>
+        ))}
+      </div>
       <section id="estimate" className="energySummary" aria-live="polite">
         <strong>
           {exact ? "Your usage" : "Estimate · " + sizes[size][0]} ·{" "}
@@ -151,22 +134,26 @@ function Energy() {
                 " + " + Number(gas).toLocaleString("en-GB") + " kWh gas"}{" "}
               per year
             </p>
-            {offers.map((d) => (
-              <div key={d.code}>
-                <span>{d.short}</span>
-                <b>
-                  {money(estimate(d) / 12)}/mo
-                  <small>{money(estimate(d))}/year</small>
-                </b>
-              </div>
-            ))}
+            {offers.map(
+              (d) =>
+                d.price && (
+                  <div key={d.code}>
+                    <span>{d.short}</span>
+                    <b>
+                      {money(d.price.annual / 1200)}/mo
+                      <small>{money(d.price.annual / 100)}/year</small>
+                    </b>
+                  </div>
+                ),
+            )}
           </>
         ) : (
           <p>Enter annual usage for each selected fuel.</p>
         )}
         <small>
-          Lowest annual cost first. Selected tariffs only. Assumes unchanged
-          prices for 12 months. Check rate dates and exit fees below.
+          Showing {offers.length} of {tariffs.length} tariffs. Lowest annual
+          cost first. Selected tariffs only. Assumes unchanged prices for 12
+          months. Check rate dates and exit fees below.
         </small>
       </section>
       <section className="bills">
@@ -296,7 +283,9 @@ function Energy() {
               ))}
             <p role="status">
               {ready
-                ? "Your other tariff is in the comparison."
+                ? filter === "all"
+                  ? "Your other tariff is in the comparison."
+                  : "Choose All tariffs to see your other tariff."
                 : "Enter all rates in pence including VAT, up to five decimal places."}
             </p>
           </>
@@ -333,11 +322,11 @@ function Energy() {
         {region &&
           offers.map((d) => {
             const fuels = dual ? [d.electric, d.gas] : [d.electric];
-            const total = estimate(d);
+            const total = (d.price?.annual ?? 0) / 100;
             return (
               <section className="bills" key={d.code}>
                 <h3>{d.name}</h3>
-                {valid && (
+                {d.price && (
                   <p className="billTotal">
                     {money(total)} a year · {money(total / 12)} a month
                     {old !== null && (
@@ -348,6 +337,21 @@ function Energy() {
                       </>
                     )}
                   </p>
+                )}
+                {d.price && (
+                  <details>
+                    <summary>How this total is calculated</summary>
+                    <p>
+                      Energy used · {money(d.price.usage / 100)}
+                      <br />
+                      Standing charges · {money(d.price.standing / 100)}
+                    </p>
+                    <p>
+                      We multiply each unit rate by annual usage and add 365
+                      days of standing charges for each fuel. Exit fees are
+                      separate.
+                    </p>
+                  </details>
                 )}
                 {fuels.map(([unit, standing, fee], index) => (
                   <p key={index}>

@@ -16,6 +16,21 @@ try {
       assert.equal(await panel.locator("b").count(), 3);
       assert.match(await panel.innerText(), /Good Energy/);
       assert.match(await panel.innerText(), /899.90/);
+      for (const [name, count] of [
+        ["Fixed", 2],
+        ["Variable", 1],
+        ["No exit fee", 1],
+        ["All tariffs", 3],
+      ]) {
+        await p.getByRole("button", { name, exact: true }).click();
+        assert.equal(await panel.locator("b").count(), count);
+        assert.equal(await p.locator(".billTotal").count(), count);
+      }
+      await p.getByText("How this total is calculated").first().click();
+      await p
+        .getByText(/Energy used ·/)
+        .first()
+        .waitFor();
       await p.getByText("1–2 people").click();
       assert.match(await panel.innerText(), /1,500/);
       await p.getByText("5+ people").click();

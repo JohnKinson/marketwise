@@ -1487,3 +1487,22 @@ body:has(.hero) .ask span {
 .reading details {
   margin-bottom: 20px;
 }
+.tariffFilters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+.journey .tariffFilters button {
+  min-height: 44px;
+  flex: 1 0 auto;
+  background: white;
+  border: 1px solid #78907b;
+  border-radius: 24px;
+  padding: 6px 12px;
+  text-decoration: none;
+}
+.journey .tariffFilters button[aria-pressed="true"] {
+  background: var(--pine);
+  color: white;
+}
